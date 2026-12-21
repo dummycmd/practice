@@ -1,0 +1,7 @@
+D:\practicals-2\dotnet\program1\bin\program1.dll.config
+D:\practicals-2\dotnet\program1\bin\program1.dll
+D:\practicals-2\dotnet\program1\bin\program1.pdb
+D:\practicals-2\dotnet\program1\obj\Debug\program1.csproj.AssemblyReference.cache
+D:\practicals-2\dotnet\program1\obj\Debug\program1.csproj.CoreCompileInputs.cache
+D:\practicals-2\dotnet\program1\obj\Debug\program1.dll
+D:\practicals-2\dotnet\program1\obj\Debug\program1.pdb

@@ -1,0 +1,64 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="program1.Site" %>
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <title>College Website</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f5f6fa;
+        }
+        .header {
+            background-color: #2C3E50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .nav {
+            background-color: #34495E;
+            overflow: hidden;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 14px 20px;
+            display: inline-block;
+        }
+        .nav a:hover {
+            background-color: #1ABC9C;
+        }
+        .content {
+            padding: 30px;
+            min-height: 400px;
+        }
+        .footer {
+            background-color: #2C3E50;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <form runat="server">
+        <div class="header">
+            <h1>My College</h1>
+        </div>
+        <div class="nav">
+            <a href="Home.aspx">Home</a>
+            <a href="About.aspx">About</a>
+            <a href="Contact.aspx">Contact</a>
+        </div>
+        <div class="content">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </div>
+        <div class="footer">
+            &copy; 2025 My College | All Rights Reserved
+        </div>
+    </form>
+</body>
+</html>

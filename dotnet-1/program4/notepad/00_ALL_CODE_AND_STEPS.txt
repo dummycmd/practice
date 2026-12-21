@@ -1,0 +1,275 @@
+================================================================
+Program 4: Online Registration Form (ASP.NET Web Forms + ViewState + GridView)
+================================================================
+VS TEMPLATE : ASP.NET Web Application (.NET Framework)  [LANGUAGE: C#!]
+FRAMEWORK   : .NET Framework 4.8 -> Empty -> check Web Forms
+EXTRA SETUP : None.
+
+================================================================
+STEP-BY-STEP IN VISUAL STUDIO
+================================================================
+1. Open Visual Studio -> Create a new project.
+2. Filter language dropdown to C# -> "ASP.NET Web Application (.NET Framework)" -> Next.
+3. Project name: program4 | Framework: .NET Framework 4.8 -> Create.
+4. Select "Empty" -> check "Web Forms" -> Create.
+5. Add Style.css:
+   - Right-click program4 -> Add -> New Item... -> Style Sheet -> name it Style.css -> Add.
+   - Paste Style.css code below.
+6. Add OnlineForm.aspx:
+   - Right-click program4 -> Add -> New Item... -> Web -> Web Forms -> "Web Form".
+   - Name: OnlineForm.aspx -> Add.
+   - Paste OnlineForm.aspx (Source view) and OnlineForm.aspx.cs (expand OnlineForm.aspx).
+7. Run & Verify:
+   - Right-click OnlineForm.aspx -> Set As Start Page.
+   - Press Ctrl+Shift+S -> F5.
+   - Test 1: Submit with blank First Name/Last Name/Username -> red validation message.
+   - Test 2: Enter mismatched Password and Confirm Password -> "Passwords do not match."
+   - Test 3: Fill valid details & matching passwords -> Submit -> green success message + row appears in GridView + inputs clear!
+   - Test 4: Submit a 2nd user -> BOTH users appear in GridView (stored in ViewState!).
+
+WATCH OUT / CLASSIC TRAPS:
+- Pick C#, NOT Visual Basic!
+- The User class MUST have [Serializable] attribute — without it, storing List<User> inside ViewState throws a SerializationException!
+- Password is intentionally NOT stored inside the User object / GridView (good security practice).
+
+================================================================
+KEY CONCEPTS & LIKELY VIVA QUESTIONS
+================================================================
+Q: What is ViewState?
+A: A page-level state management mechanism that saves data inside a hidden form field (__VIEWSTATE) in the HTML so values survive PostBacks on the SAME page.
+
+Q: ViewState vs Session?
+A: ViewState lives inside the HTML of ONE page (lost if you navigate away or close the page). Session lives on the SERVER and is shared across multiple pages for that user.
+
+Q: Why is [Serializable] required on the User class?
+A: ASP.NET converts ViewState objects into a Base64-encoded string to embed in the hidden HTML field; C# requires [Serializable] to allow that conversion.
+
+Q: What is <asp:GridView> and AutoGenerateColumns="False"?
+A: GridView displays tabular data as an HTML <table>. Setting AutoGenerateColumns="False" lets us define exact columns and friendly header names using <asp:BoundField>.
+
+Q: What is CssClass vs class?
+A: ASP.NET server controls use CssClass="form-input", which renders as standard HTML class="form-input" in the browser.
+
+Q: What does TextMode="MultiLine" render?
+A: Renders an HTML <textarea> instead of a single-line <input type="text">.
+
+Q: What happens if you refresh the page with F5 / open a new tab?
+A: Because ViewState is only in the current page's PostBack data (not a database), reloading with a fresh GET request clears the GridView list.
+
+================================================================
+COPY-PASTE SOURCE CODE
+================================================================
+
+----------------------------------------------------------------
+FILE: Style.css
+----------------------------------------------------------------
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+}
+.container {
+    max-width: 480px;
+}
+.form-title {
+    margin-bottom: 12px;
+}
+.form-table td {
+    padding: 4px 8px;
+}
+.form-input {
+    width: 220px;
+}
+.submit-btn {
+    padding: 4px 12px;
+}
+.message-container {
+    margin: 10px 0;
+}
+.grid-container {
+    margin-top: 12px;
+}
+
+
+----------------------------------------------------------------
+FILE: OnlineForm.aspx
+----------------------------------------------------------------
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="OnlineForm.aspx.cs" Inherits="program4.OnlineForm" %>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>Online Registration</title>
+    <link href="Style.css" rel="stylesheet" />
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div class="container">
+            <h2 class="form-title">Online Registration</h2>
+            <table class="form-table">
+                <tr>
+                    <td><asp:Label runat="server" Text="First Name"></asp:Label></td>
+                    <td><asp:TextBox runat="server" ID="txtfirstname" CssClass="form-input" AutoComplete="off"></asp:TextBox></td>
+                </tr>
+                <tr>
+                    <td><asp:Label runat="server" Text="Last Name"></asp:Label></td>
+                    <td><asp:TextBox runat="server" ID="txtlastname" CssClass="form-input" AutoComplete="off"></asp:TextBox></td>
+                </tr>
+                <tr>
+                    <td><asp:Label runat="server" Text="Contact"></asp:Label></td>
+                    <td><asp:TextBox runat="server" ID="txtcontact" CssClass="form-input" AutoComplete="off"></asp:TextBox></td>
+                </tr>
+                <tr>
+                    <td><asp:Label runat="server" Text="Address"></asp:Label></td>
+                    <td><asp:TextBox runat="server" ID="txtaddress" CssClass="form-input" TextMode="MultiLine" AutoComplete="off"></asp:TextBox></td>
+                </tr>
+                <tr>
+                    <td><asp:Label runat="server" Text="City"></asp:Label></td>
+                    <td><asp:TextBox runat="server" ID="txtcity" CssClass="form-input" AutoComplete="off"></asp:TextBox></td>
+                </tr>
+                <tr>
+                    <td><asp:Label runat="server" Text="State"></asp:Label></td>
+                    <td><asp:TextBox runat="server" ID="txtstate" CssClass="form-input" AutoComplete="off"></asp:TextBox></td>
+                </tr>
+                <tr>
+                    <td><asp:Label runat="server" Text="Username"></asp:Label></td>
+                    <td><asp:TextBox runat="server" ID="txtusername" CssClass="form-input" AutoComplete="off"></asp:TextBox></td>
+                </tr>
+                <tr>
+                    <td><asp:Label runat="server" Text="Password"></asp:Label></td>
+                    <td><asp:TextBox runat="server" ID="txtpassword" CssClass="form-input" TextMode="Password" AutoComplete="off"></asp:TextBox></td>
+                </tr>
+                <tr>
+                    <td><asp:Label runat="server" Text="Confirm Password"></asp:Label></td>
+                    <td><asp:TextBox runat="server" ID="txtconfirmpassword" CssClass="form-input" TextMode="Password" AutoComplete="off"></asp:TextBox></td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="form-button">
+                        <asp:Button runat="server" ID="btnSubmit" Text="Submit" CssClass="submit-btn" OnClick="btnSubmit_Click" />
+                    </td>
+                </tr>
+            </table>
+            <div class="message-container">
+                <asp:Label runat="server" ID="success" ForeColor="Green"></asp:Label>
+                <asp:Label runat="server" ID="error" ForeColor="Red"></asp:Label>
+            </div>
+        </div>
+
+        <!-- GridView for displaying user details -->
+        <div class="grid-container">
+            <asp:GridView ID="gvUserDetails" runat="server" AutoGenerateColumns="False" GridLines="Both">
+                <Columns>
+                    <asp:BoundField DataField="FirstName" HeaderText="First Name" />
+                    <asp:BoundField DataField="LastName" HeaderText="Last Name" />
+                    <asp:BoundField DataField="Contact" HeaderText="Contact" />
+                    <asp:BoundField DataField="Address" HeaderText="Address" />
+                    <asp:BoundField DataField="City" HeaderText="City" />
+                    <asp:BoundField DataField="State" HeaderText="State" />
+                    <asp:BoundField DataField="Username" HeaderText="Username" />
+                </Columns>
+            </asp:GridView>
+        </div>
+    </form>
+</body>
+</html>
+
+
+----------------------------------------------------------------
+FILE: OnlineForm.aspx.cs
+----------------------------------------------------------------
+using System;
+using System.Collections.Generic;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+
+namespace program4
+{
+    public partial class OnlineForm : System.Web.UI.Page
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            // Nothing needed here for now
+        }
+
+        protected void btnSubmit_Click(object sender, EventArgs e)
+        {
+            // Read user inputs
+            string firstName = txtfirstname.Text.Trim();
+            string lastName = txtlastname.Text.Trim();
+            string contact = txtcontact.Text.Trim();
+            string address = txtaddress.Text.Trim();
+            string city = txtcity.Text.Trim();
+            string state = txtstate.Text.Trim();
+            string username = txtusername.Text.Trim();
+            string password = txtpassword.Text.Trim();
+            string confirmPassword = txtconfirmpassword.Text.Trim();
+
+            // Basic validation
+            if (string.IsNullOrEmpty(firstName) || string.IsNullOrEmpty(lastName) || string.IsNullOrEmpty(username))
+            {
+                error.Text = "Please fill in all required fields (First Name, Last Name, Username).";
+                success.Text = "";
+                return;
+            }
+
+            if (password != confirmPassword)
+            {
+                error.Text = "Passwords do not match.";
+                success.Text = "";
+                return;
+            }
+
+            // Create user object
+            User user = new User
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                Contact = contact,
+                Address = address,
+                City = city,
+                State = state,
+                Username = username
+            };
+
+            // Retrieve user list from ViewState
+            List<User> users = ViewState["Users"] as List<User>;
+            if (users == null)
+            {
+                users = new List<User>();
+            }
+            users.Add(user);
+            ViewState["Users"] = users;
+
+            // Bind data to GridView
+            gvUserDetails.DataSource = users;
+            gvUserDetails.DataBind();
+
+            // Show success message
+            success.Text = "Registration successful! User added below.";
+            error.Text = "";
+
+            // Clear form
+            txtfirstname.Text = "";
+            txtlastname.Text = "";
+            txtcontact.Text = "";
+            txtaddress.Text = "";
+            txtcity.Text = "";
+            txtstate.Text = "";
+            txtusername.Text = "";
+            txtpassword.Text = "";
+            txtconfirmpassword.Text = "";
+        }
+    }
+
+    [Serializable]
+    public class User
+    {
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Contact { get; set; }
+        public string Address { get; set; }
+        public string City { get; set; }
+        public string State { get; set; }
+        public string Username { get; set; }
+    }
+}
+
+

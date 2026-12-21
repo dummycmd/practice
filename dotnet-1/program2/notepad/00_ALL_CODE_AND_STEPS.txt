@@ -1,0 +1,205 @@
+================================================================
+Program 2: Online Examination System (ASP.NET Web Forms)
+================================================================
+VS TEMPLATE : ASP.NET Web Application (.NET Framework)  [LANGUAGE: C#!]
+FRAMEWORK   : .NET Framework 4.8 -> Empty -> check Web Forms
+EXTRA SETUP : None.
+DEMO LOGIN  : Username = student | Password = 1234
+
+================================================================
+STEP-BY-STEP IN VISUAL STUDIO
+================================================================
+1. Open Visual Studio -> Create a new project.
+2. Filter language dropdown to C# (check the green C# badge, NOT VB!).
+3. Select "ASP.NET Web Application (.NET Framework)" -> Next.
+4. Project name: program2 | Framework: .NET Framework 4.8 -> Create.
+5. Select "Empty" -> check "Web Forms" -> Create.
+6. Add Login.aspx:
+   - Right-click program2 -> Add -> New Item... -> Web -> Web Forms -> "Web Form".
+   - Name: Login.aspx -> Add.
+   - Paste Login.aspx (Source view) and Login.aspx.cs (expand Login.aspx).
+7. Add Exam.aspx:
+   - Right-click program2 -> Add -> New Item... -> Web -> Web Forms -> "Web Form".
+   - Name: Exam.aspx -> Add.
+   - Paste Exam.aspx (Source view) and Exam.aspx.cs (expand Exam.aspx).
+8. Run & Verify:
+   - Right-click Login.aspx -> Set As Start Page.
+   - Press Ctrl+Shift+S -> F5.
+   - Test 1: Wrong password -> red error "Invalid username or password. Try again."
+   - Test 2: Open /Exam.aspx directly in a fresh session -> redirects back to Login.aspx.
+   - Test 3: Login with student / 1234 -> Q1: 4, Q2: Paris -> Submit Exam -> "Your score is: 2 out of 2."
+
+WATCH OUT / CLASSIC TRAPS:
+- Creating a VB.NET project gives Global.asax.vb, "My Project", and BCxxxx compiler errors!
+- "Could not load type 'prg2.Global_asax'" means the project failed to compile (check Error List first) or namespace/Inherits does not match the project name.
+- Name the project "program2" so namespace program2 and Inherits="program2.Login" match without edits.
+
+================================================================
+KEY CONCEPTS & LIKELY VIVA QUESTIONS
+================================================================
+Q: Why do we use Session["username"]?
+A: HTTP is stateless (forgets users after each request). Session stores user data on the server so Exam.aspx remembers who logged in on Login.aspx.
+
+Q: What does if (Session["username"] == null) do?
+A: Acts as an authentication guard — stops users from skipping Login.aspx by typing Exam.aspx directly in the URL.
+
+Q: What is IsPostBack (!IsPostBack)?
+A: Clicking a button sends the page back to the server (PostBack) and re-runs Page_Load. !IsPostBack runs code only on the initial page load.
+
+Q: Response.Redirect() vs Server.Transfer()?
+A: Response.Redirect() tells the browser to request a new URL (address bar changes, extra round-trip). Server.Transfer() switches pages inside the server (faster, URL stays the same).
+
+Q: What does TextMode="Password" do?
+A: Renders <input type="password"> so characters are masked as dots.
+
+Q: Why use asp:Panel (pnlQuestions.Visible = false)?
+A: Panel groups multiple controls into one container so hiding it after submit removes the entire quiz in a single line.
+
+Q: Why call .Trim() on inputs?
+A: Removes accidental leading/trailing spaces (e.g., "student " -> "student").
+
+Q: How does rblQ1.SelectedValue work?
+A: Reads the Value attribute ("A", "B", or "C") of the selected RadioButtonList item, not its display text.
+
+================================================================
+COPY-PASTE SOURCE CODE
+================================================================
+
+----------------------------------------------------------------
+FILE: Login.aspx
+----------------------------------------------------------------
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="program2.Login" %>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>Student Login</title>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div style="text-align:center; margin-top:100px;">
+            <h2>Student Login</h2>
+            <asp:Label ID="lblMessage" runat="server" ForeColor="Red"></asp:Label><br /><br />
+            Username:
+            <asp:TextBox ID="txtUsername" runat="server"></asp:TextBox><br /><br />
+            Password:
+            <asp:TextBox ID="txtPassword" runat="server" TextMode="Password"></asp:TextBox><br /><br />
+            <asp:Button ID="btnLogin" runat="server" Text="Login" OnClick="btnLogin_Click" />
+        </div>
+    </form>
+</body>
+</html>
+
+
+----------------------------------------------------------------
+FILE: Login.aspx.cs
+----------------------------------------------------------------
+using System;
+using System.Web.UI;
+
+namespace program2
+{
+    public partial class Login : Page
+    {
+        protected void btnLogin_Click(object sender, EventArgs e)
+        {
+            string username = txtUsername.Text.Trim();
+            string password = txtPassword.Text.Trim();
+
+            // Simple demo credentials (you can connect to DB later)
+            if (username == "student" && password == "1234")
+            {
+                // Store username in Session
+                Session["username"] = username;
+
+                // Redirect to Exam Page
+                Response.Redirect("Exam.aspx");
+            }
+            else
+            {
+                lblMessage.Text = "Invalid username or password. Try again.";
+            }
+        }
+    }
+}
+
+
+----------------------------------------------------------------
+FILE: Exam.aspx
+----------------------------------------------------------------
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Exam.aspx.cs" Inherits="program2.Exam" %>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>Online Exam</title>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div style="text-align:center; margin-top:50px;">
+            <h2>Welcome, <asp:Label ID="lblUser" runat="server"></asp:Label></h2>
+            <br />
+            <asp:Panel ID="pnlQuestions" runat="server">
+                <asp:Label ID="lblQ1" runat="server" Text="1. What is 2 + 2?"></asp:Label><br />
+                <asp:RadioButtonList ID="rblQ1" runat="server">
+                    <asp:ListItem Value="A">3</asp:ListItem>
+                    <asp:ListItem Value="B">4</asp:ListItem>
+                    <asp:ListItem Value="C">5</asp:ListItem>
+                </asp:RadioButtonList><br />
+
+                <asp:Label ID="lblQ2" runat="server" Text="2. What is the capital of France?"></asp:Label><br />
+                <asp:RadioButtonList ID="rblQ2" runat="server">
+                    <asp:ListItem Value="A">Berlin</asp:ListItem>
+                    <asp:ListItem Value="B">Paris</asp:ListItem>
+                    <asp:ListItem Value="C">Madrid</asp:ListItem>
+                </asp:RadioButtonList><br />
+
+                <asp:Button ID="btnSubmit" runat="server" Text="Submit Exam" OnClick="btnSubmit_Click" />
+            </asp:Panel>
+            <br /><br />
+            <asp:Label ID="lblResult" runat="server" Font-Bold="True"></asp:Label>
+        </div>
+    </form>
+</body>
+</html>
+
+
+----------------------------------------------------------------
+FILE: Exam.aspx.cs
+----------------------------------------------------------------
+using System;
+using System.Web.UI;
+
+namespace program2
+{
+    public partial class Exam : Page
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            // Ensure the user is logged in
+            if (Session["username"] == null)
+            {
+                Response.Redirect("Login.aspx");
+            }
+            else if (!IsPostBack)
+            {
+                lblUser.Text = Session["username"].ToString();
+            }
+        }
+
+        protected void btnSubmit_Click(object sender, EventArgs e)
+        {
+            int score = 0;
+
+            // Correct answers: Q1 = B, Q2 = B
+            if (rblQ1.SelectedValue == "B") score++;
+            if (rblQ2.SelectedValue == "B") score++;
+
+            // Display Result
+            lblResult.Text = $"Your score is: {score} out of 2.";
+
+            // Hide questions after submission
+            pnlQuestions.Visible = false;
+        }
+    }
+}
+
+
