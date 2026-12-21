@@ -1,0 +1,4 @@
+Server started, waiting for client connection...
+Client connected!
+Message from client: Hello server :)
+Message from client: exit

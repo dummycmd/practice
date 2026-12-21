@@ -1,0 +1,6 @@
+Name: Mathan
+Age: 30
+Marks:
+Java: 45
+RDBMS: 55
+OS: 30
