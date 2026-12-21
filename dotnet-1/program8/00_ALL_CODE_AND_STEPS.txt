@@ -1,0 +1,206 @@
+================================================================
+Program 8: Create User Login Form (Windows Forms App)
+================================================================
+VS TEMPLATE : Windows Forms App (.NET Framework)  [LANGUAGE: C#!]
+FRAMEWORK   : .NET Framework 4.8
+EXTRA SETUP : None.
+DEMO LOGIN  : Username = admin | Password = 1234
+
+================================================================
+STEP-BY-STEP IN VISUAL STUDIO
+================================================================
+1. Open Visual Studio -> Create a new project.
+2. Filter language dropdown to C# -> "Windows Forms App (.NET Framework)" -> Next.
+3. Project name: program8 | Framework: .NET Framework 4.8 -> Create.
+4. Replace code in these 3 files (Solution Explorer):
+   - Program.cs (paste Program.cs)
+   - Right-click Form1.cs -> View Code -> paste Form1.cs
+   - Expand Form1.cs -> open Form1.Designer.cs -> paste Form1.Designer.cs
+5. Run & Verify:
+   - Press Ctrl+Shift+S -> F5.
+   - Test 1: Wrong password -> red label "Invalid username or password."
+   - Test 2: Enter admin / 1234 -> Login -> popup "Login Successful!" (and error label clears).
+
+WATCH OUT / CLASSIC TRAPS:
+- Credentials are admin / 1234 here (NOT student / 1234 like Program 2!).
+- In Form1.Designer.cs, make sure button1.Click is wired to button1_Click (already done if you paste Form1.Designer.cs).
+
+================================================================
+KEY CONCEPTS & LIKELY VIVA QUESTIONS
+================================================================
+Q: Windows Forms vs ASP.NET Web Forms?
+A: WinForms builds desktop GUI apps (.exe) running directly on Windows. Web Forms builds web apps running in a browser via IIS Express.
+
+Q: What is Event-Driven Programming?
+A: Code waits for user actions (events like clicking button1) and executes the linked event handler (button1_Click).
+
+Q: What are the parameters (object sender, EventArgs e)?
+A: sender is the control that triggered the event (e.g., button1); e holds extra event data.
+
+Q: How do you mask a password box in WinForms?
+A: Set PasswordChar = '*' (or UseSystemPasswordChar = true) on the TextBox — unlike Web Forms which uses TextMode="Password".
+
+Q: Why does InitializeComponent() live in Form1.Designer.cs?
+A: Separates auto-generated UI layout code from your business logic in Form1.cs using C# partial classes.
+
+Q: What does MessageBox.Show() do?
+A: Displays a modal desktop dialog box with custom text, title, buttons (OK), and icon (Information).
+
+Q: How would you improve this login in a real app?
+A: Store hashed passwords in a database (SQLite/SQL Server) instead of hardcoding "admin" / "1234" in source code.
+
+================================================================
+COPY-PASTE SOURCE CODE
+================================================================
+
+----------------------------------------------------------------
+FILE: Program.cs
+----------------------------------------------------------------
+using System;
+using System.Windows.Forms;
+
+namespace program8
+{
+    internal static class Program
+    {
+        [STAThread]
+        static void Main()
+        {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new Form1());
+        }
+    }
+}
+
+
+----------------------------------------------------------------
+FILE: Form1.cs
+----------------------------------------------------------------
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace program8
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            string username = txtUsername.Text.Trim();
+            string password = txtPassword.Text.Trim();
+
+            // Simple hardcoded login check
+            if (username == "admin" && password == "1234")
+            {
+                MessageBox.Show("Login Successful!", "Success",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                lblMessage.Text = "";
+            }
+            else
+            {
+                lblMessage.Text = "Invalid username or password.";
+                lblMessage.ForeColor = Color.Red;
+            }
+        }
+    }
+}
+
+
+----------------------------------------------------------------
+FILE: Form1.Designer.cs
+----------------------------------------------------------------
+using System;
+using System.Windows.Forms;
+
+namespace program8
+{
+    partial class Form1
+    {
+        private System.ComponentModel.IContainer components = null;
+        private Label lblUsername;
+        private Label lblPassword;
+        private TextBox txtUsername;
+        private TextBox txtPassword;
+        private Button button1;
+        private Label lblMessage;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        private void InitializeComponent()
+        {
+            this.lblUsername = new Label();
+            this.lblPassword = new Label();
+            this.txtUsername = new TextBox();
+            this.txtPassword = new TextBox();
+            this.button1 = new Button();
+            this.lblMessage = new Label();
+            this.SuspendLayout();
+
+            // lblUsername
+            this.lblUsername.AutoSize = true;
+            this.lblUsername.Location = new System.Drawing.Point(40, 30);
+            this.lblUsername.Name = "lblUsername";
+            this.lblUsername.Size = new System.Drawing.Size(63, 13);
+            this.lblUsername.Text = "Username:";
+
+            // txtUsername
+            this.txtUsername.Location = new System.Drawing.Point(130, 27);
+            this.txtUsername.Name = "txtUsername";
+            this.txtUsername.Size = new System.Drawing.Size(150, 20);
+
+            // lblPassword
+            this.lblPassword.AutoSize = true;
+            this.lblPassword.Location = new System.Drawing.Point(40, 70);
+            this.lblPassword.Name = "lblPassword";
+            this.lblPassword.Size = new System.Drawing.Size(59, 13);
+            this.lblPassword.Text = "Password:";
+
+            // txtPassword
+            this.txtPassword.Location = new System.Drawing.Point(130, 67);
+            this.txtPassword.Name = "txtPassword";
+            this.txtPassword.PasswordChar = '*';
+            this.txtPassword.Size = new System.Drawing.Size(150, 20);
+
+            // button1
+            this.button1.Location = new System.Drawing.Point(130, 110);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(75, 25);
+            this.button1.Text = "Login";
+            this.button1.Click += new System.EventHandler(this.button1_Click);
+
+            // lblMessage
+            this.lblMessage.AutoSize = true;
+            this.lblMessage.Location = new System.Drawing.Point(130, 150);
+            this.lblMessage.Name = "lblMessage";
+            this.lblMessage.Size = new System.Drawing.Size(0, 13);
+
+            // Form1
+            this.ClientSize = new System.Drawing.Size(340, 200);
+            this.Controls.Add(this.lblUsername);
+            this.Controls.Add(this.txtUsername);
+            this.Controls.Add(this.lblPassword);
+            this.Controls.Add(this.txtPassword);
+            this.Controls.Add(this.button1);
+            this.Controls.Add(this.lblMessage);
+            this.Name = "Form1";
+            this.Text = "Login Form";
+            this.ResumeLayout(false);
+            this.PerformLayout();
+        }
+    }
+}
+
+

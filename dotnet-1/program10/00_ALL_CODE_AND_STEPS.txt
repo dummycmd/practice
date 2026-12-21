@@ -1,0 +1,283 @@
+================================================================
+Program 10: Display Employee Information from Database (Windows Forms + SQLite)
+================================================================
+VS TEMPLATE : Windows Forms App (.NET Framework)  [LANGUAGE: C#!]
+FRAMEWORK   : .NET Framework 4.8
+EXTRA SETUP : *** NuGet Package Required: System.Data.SQLite.Core ***
+              (Requires internet once to download in Visual Studio!)
+
+================================================================
+STEP-BY-STEP IN VISUAL STUDIO
+================================================================
+1. Open Visual Studio -> Create a new project.
+2. Filter language dropdown to C# -> "Windows Forms App (.NET Framework)" -> Next.
+3. Project name: program10 | Framework: .NET Framework 4.8 -> Create.
+4. INSTALL SQLITE PACKAGE (DO NOT SKIP!):
+   - Menu: Tools -> NuGet Package Manager -> Manage NuGet Packages for Solution...
+   - Click "Browse" tab -> search: System.Data.SQLite.Core
+   - Select it -> check program10 -> click Install -> accept license if prompted.
+5. Replace code in these 3 files (Solution Explorer):
+   - Program.cs (paste Program.cs)
+   - Right-click Form1.cs -> View Code -> paste Form1.cs
+   - Expand Form1.cs -> open Form1.Designer.cs -> paste Form1.Designer.cs
+6. Run & Verify:
+   - Press Ctrl+Shift+S -> F5.
+   - Enter Name, Age (number), Department, Salary (number) -> click button (btnLoad).
+   - Confirm "Employee record added successfully!" popup and row appears in DataGridView with auto-generated Id!
+   - Close and re-run -> data persists inside EmployeeDB.sqlite (in bin\Debug\).
+
+WATCH OUT / CLASSIC TRAPS:
+- Forgetting System.Data.SQLite.Core causes: "The type or namespace name 'SQLite' does not exist in System.Data".
+- Unlike Program 7 (where you type Id manually), Program 10 uses AUTOINCREMENT — you do NOT enter Id!
+- Age and Salary are parsed with int.Parse(), so enter whole numbers only (no commas or decimals).
+- Note the button method is named btnLoad_Click, but it inserts the employee and then calls LoadData() to refresh the grid!
+
+================================================================
+KEY CONCEPTS & LIKELY VIVA QUESTIONS
+================================================================
+Q: How is Program 10 different from Program 7?
+A: Both use WinForms + SQLite + DataGridView, but Program 7 stores Students with a manual Id (PRIMARY KEY), while Program 10 stores Employees with an automatic Id (INTEGER PRIMARY KEY AUTOINCREMENT) and extra fields (Department, Salary).
+
+Q: What does AUTOINCREMENT do?
+A: Automatically assigns a unique, increasing integer Id (1, 2, 3...) to each newly inserted row.
+
+Q: What happens in Form1_Load?
+A: Calls LoadData(), which runs "SELECT * FROM Employee", fills a DataTable via SQLiteDataAdapter, and binds it to dataGridView1 so previously saved records show immediately on startup.
+
+Q: SQLite vs SQL Server LocalDB (Program 10 vs Program 9)?
+A: SQLite is embedded in one local file (EmployeeDB.sqlite) — zero server needed, great for small apps. SQL Server LocalDB runs a full SQL Server database engine suitable for multi-table enterprise apps.
+
+Q: Why clear textboxes after inserting?
+A: Good UX — prepares the form cleanly for entering the next employee and prevents accidental duplicate submits.
+
+Q: What is the difference between a Primary Key and a Foreign Key?
+A: A Primary Key uniquely identifies each row in a table (no duplicates, no NULL). A Foreign Key links a column to the Primary Key of another table.
+
+================================================================
+COPY-PASTE SOURCE CODE
+================================================================
+
+----------------------------------------------------------------
+FILE: Program.cs
+----------------------------------------------------------------
+using System;
+using System.Windows.Forms;
+
+namespace program10
+{
+    internal static class Program
+    {
+        [STAThread]
+        static void Main()
+        {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new Form1());
+        }
+    }
+}
+
+
+----------------------------------------------------------------
+FILE: Form1.cs
+----------------------------------------------------------------
+using System;
+using System.Data;
+using System.Data.SQLite;
+using System.Windows.Forms;
+using System.Xml.Linq;
+
+namespace program10
+{
+    public partial class Form1 : Form
+    {
+        private readonly string dbPath = "Data Source=EmployeeDB.sqlite;Version=3;";
+        private readonly SQLiteConnection con;
+
+        public Form1()
+        {
+            InitializeComponent();
+            con = new SQLiteConnection(dbPath);
+            CreateDatabase();
+        }
+
+        private void CreateDatabase()
+        {
+            try
+            {
+                con.Open();
+                string query = @"CREATE TABLE IF NOT EXISTS Employee (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Name TEXT NOT NULL,
+                    Age INTEGER NOT NULL,
+                    Department TEXT NOT NULL,
+                    Salary INTEGER NOT NULL);";
+                using (SQLiteCommand cmd = new SQLiteCommand(query, con))
+                {
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error creating database: " + ex.Message);
+            }
+            finally
+            {
+                con.Close();
+            }
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            LoadData();
+        }
+
+        private void LoadData()
+        {
+            try
+            {
+                using (SQLiteDataAdapter da = new SQLiteDataAdapter("SELECT * FROM Employee", con))
+                {
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    dataGridView1.DataSource = dt;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading data: " + ex.Message);
+            }
+        }
+
+        private void btnLoad_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                string insertQuery = "INSERT INTO Employee (Name, Age, Department, Salary) VALUES (@Name, @Age, @Department, @Salary)";
+                using (SQLiteCommand cmd = new SQLiteCommand(insertQuery, con))
+                {
+                    cmd.Parameters.AddWithValue("@Name", txtName.Text);
+                    cmd.Parameters.AddWithValue("@Age", int.Parse(txtAge.Text));
+                    cmd.Parameters.AddWithValue("@Department", txtDepartment.Text);
+                    cmd.Parameters.AddWithValue("@Salary", int.Parse(txtSalary.Text));
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+                }
+                MessageBox.Show("Employee record added successfully!");
+                LoadData();
+                txtName.Clear();
+                txtAge.Clear();
+                txtDepartment.Clear();
+                txtSalary.Clear();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error inserting data: " + ex.Message);
+            }
+            finally
+            {
+                con.Close();
+            }
+        }
+    }
+}
+
+
+----------------------------------------------------------------
+FILE: Form1.Designer.cs
+----------------------------------------------------------------
+namespace program10
+{
+    partial class Form1
+    {
+        private System.ComponentModel.IContainer components = null;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+                components.Dispose();
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        private void InitializeComponent()
+        {
+            this.dataGridView1 = new System.Windows.Forms.DataGridView();
+            this.txtName = new System.Windows.Forms.TextBox();
+            this.txtAge = new System.Windows.Forms.TextBox();
+            this.txtDepartment = new System.Windows.Forms.TextBox();
+            this.txtSalary = new System.Windows.Forms.TextBox();
+            this.lblName = new System.Windows.Forms.Label();
+            this.lblAge = new System.Windows.Forms.Label();
+            this.lblDepartment = new System.Windows.Forms.Label();
+            this.lblSalary = new System.Windows.Forms.Label();
+            this.btnLoad = new System.Windows.Forms.Button();
+            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
+            this.SuspendLayout();
+
+            this.lblName.AutoSize = true;
+            this.lblName.Location = new System.Drawing.Point(40, 30);
+            this.lblName.Text = "Name:";
+
+            this.lblAge.AutoSize = true;
+            this.lblAge.Location = new System.Drawing.Point(40, 70);
+            this.lblAge.Text = "Age:";
+
+            this.lblDepartment.AutoSize = true;
+            this.lblDepartment.Location = new System.Drawing.Point(40, 110);
+            this.lblDepartment.Text = "Department:";
+
+            this.lblSalary.AutoSize = true;
+            this.lblSalary.Location = new System.Drawing.Point(40, 150);
+            this.lblSalary.Text = "Salary:";
+
+            this.txtName.Location = new System.Drawing.Point(150, 30);
+            this.txtAge.Location = new System.Drawing.Point(150, 70);
+            this.txtDepartment.Location = new System.Drawing.Point(150, 110);
+            this.txtSalary.Location = new System.Drawing.Point(150, 150);
+
+            this.btnLoad.Location = new System.Drawing.Point(350, 70);
+            this.btnLoad.Size = new System.Drawing.Size(80, 30);
+            this.btnLoad.Text = "Load";
+            this.btnLoad.Click += new System.EventHandler(this.btnLoad_Click);
+
+            this.dataGridView1.Location = new System.Drawing.Point(40, 200);
+            this.dataGridView1.Size = new System.Drawing.Size(500, 200);
+
+            this.ClientSize = new System.Drawing.Size(600, 450);
+            this.Controls.Add(this.lblName);
+            this.Controls.Add(this.lblAge);
+            this.Controls.Add(this.lblDepartment);
+            this.Controls.Add(this.lblSalary);
+            this.Controls.Add(this.txtName);
+            this.Controls.Add(this.txtAge);
+            this.Controls.Add(this.txtDepartment);
+            this.Controls.Add(this.txtSalary);
+            this.Controls.Add(this.btnLoad);
+            this.Controls.Add(this.dataGridView1);
+
+            this.Name = "Form1";
+            this.Text = "Employee Information";
+            this.Load += new System.EventHandler(this.Form1_Load);
+            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
+            this.ResumeLayout(false);
+            this.PerformLayout();
+        }
+
+        #endregion
+
+        private System.Windows.Forms.DataGridView dataGridView1;
+        private System.Windows.Forms.TextBox txtName;
+        private System.Windows.Forms.TextBox txtAge;
+        private System.Windows.Forms.TextBox txtDepartment;
+        private System.Windows.Forms.TextBox txtSalary;
+        private System.Windows.Forms.Label lblName;
+        private System.Windows.Forms.Label lblAge;
+        private System.Windows.Forms.Label lblDepartment;
+        private System.Windows.Forms.Label lblSalary;
+        private System.Windows.Forms.Button btnLoad;
+    }
+}
+
+

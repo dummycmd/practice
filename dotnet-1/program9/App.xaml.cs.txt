@@ -1,0 +1,8 @@
+using System.Windows;
+
+namespace program9
+{
+    public partial class App : Application
+    {
+    }
+}

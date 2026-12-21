@@ -1,0 +1,293 @@
+================================================================
+Program 7: Insert Record Using DataGridView & SQLite (Windows Forms App)
+================================================================
+VS TEMPLATE : Windows Forms App (.NET Framework)  [LANGUAGE: C#!]
+FRAMEWORK   : .NET Framework 4.8
+EXTRA SETUP : *** NuGet Package Required: System.Data.SQLite.Core ***
+              (Requires internet once to download in Visual Studio!)
+
+================================================================
+STEP-BY-STEP IN VISUAL STUDIO
+================================================================
+1. Open Visual Studio -> Create a new project.
+2. Filter language dropdown to C# -> "Windows Forms App (.NET Framework)" -> Next.
+3. Project name: program7 | Framework: .NET Framework 4.8 -> Create.
+4. INSTALL SQLITE PACKAGE (DO NOT SKIP!):
+   - Menu: Tools -> NuGet Package Manager -> Manage NuGet Packages for Solution...
+   - Click the "Browse" tab -> search: System.Data.SQLite.Core
+   - Select it -> check program7 -> click Install -> accept license if prompted.
+5. Replace code in these 3 files (Solution Explorer):
+   - Program.cs (paste Program.cs)
+   - Right-click Form1.cs -> View Code -> paste Form1.cs
+   - Expand Form1.cs -> open Form1.Designer.cs -> paste Form1.Designer.cs
+6. Run & Verify:
+   - Press Ctrl+Shift+S -> F5.
+   - Enter Id (e.g., 1), Name (e.g., Asha), Age (e.g., 20) -> click Insert.
+   - Confirm "Record inserted successfully!" popup and row appears in DataGridView.
+   - Close and re-run the app -> record is STILL there (saved inside StudentDB.sqlite in bin\Debug\)!
+
+WATCH OUT / CLASSIC TRAPS:
+- Forgetting System.Data.SQLite.Core causes: "The type or namespace name 'SQLite' does not exist in System.Data".
+- Entering a duplicate Id throws "UNIQUE constraint failed: Students.Id" because Id is PRIMARY KEY.
+- Notice Form1.Designer.cs creates the controls (dataGridView1, txtId, txtName, txtAge, btnInsert) — pasting it saves dragging controls manually!
+- Make sure namespace in Form1.cs, Form1.Designer.cs, and Program.cs matches your project name ("program7").
+
+================================================================
+KEY CONCEPTS & LIKELY VIVA QUESTIONS
+================================================================
+Q: What is SQLite?
+A: A lightweight, serverless, file-based relational database. Unlike SQL Server, it needs no background server — the entire DB is one file (StudentDB.sqlite).
+
+Q: What is the difference between ExecuteNonQuery() and SQLiteDataAdapter.Fill()?
+A: ExecuteNonQuery() runs commands that don't return rows (CREATE TABLE, INSERT, UPDATE, DELETE). DataAdapter.Fill() runs SELECT and copies rows into a DataTable.
+
+Q: Why use parameterized queries (@Id, @Name, @Age) instead of string concatenation?
+A: Prevents SQL Injection attacks and handles special characters/quotes in names safely.
+
+Q: What is "using (...)" around SQLiteCommand / SQLiteDataAdapter?
+A: Automatically disposes (frees) unmanaged resources even if an exception occurs.
+
+Q: What does the finally { con.Close(); } block guarantee?
+A: Ensures the database connection is always closed whether the query succeeds or throws an exception.
+
+Q: Why "CREATE TABLE IF NOT EXISTS"?
+A: Safe to run every time the app starts — creates the table the first time and avoids crashing if it already exists.
+
+Q: What is a DataTable and DataGridView?
+A: DataTable holds database rows in memory; setting dataGridView1.DataSource = dt displays those rows visually as a spreadsheet-style grid.
+
+================================================================
+COPY-PASTE SOURCE CODE
+================================================================
+
+----------------------------------------------------------------
+FILE: Program.cs
+----------------------------------------------------------------
+using System;
+using System.Windows.Forms;
+
+namespace program7
+{
+    internal static class Program
+    {
+        [STAThread]
+        static void Main()
+        {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new Form1());
+        }
+    }
+}
+
+
+----------------------------------------------------------------
+FILE: Form1.cs
+----------------------------------------------------------------
+using System;
+using System.Data;
+using System.Data.SQLite;
+using System.Windows.Forms;
+
+namespace program7
+{
+    public partial class Form1 : Form
+    {
+        private readonly string dbPath = "Data Source=StudentDB.sqlite;Version=3;";
+        private readonly SQLiteConnection con;
+
+        public Form1()
+        {
+            InitializeComponent();
+            con = new SQLiteConnection(dbPath);
+            CreateDatabase();
+        }
+
+        // Create database and table if not exist
+        private void CreateDatabase()
+        {
+            try
+            {
+                con.Open();
+                string query = @"CREATE TABLE IF NOT EXISTS Students (
+                    Id INTEGER PRIMARY KEY,
+                    Name TEXT NOT NULL,
+                    Age INTEGER NOT NULL );";
+                using (SQLiteCommand cmd = new SQLiteCommand(query, con))
+                {
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error creating database: " + ex.Message);
+            }
+            finally
+            {
+                con.Close();
+            }
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            LoadData();
+        }
+
+        // Load data into DataGridView
+        private void LoadData()
+        {
+            try
+            {
+                using (SQLiteDataAdapter da = new SQLiteDataAdapter("SELECT * FROM Students", con))
+                {
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    dataGridView1.DataSource = dt;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading data: " + ex.Message);
+            }
+        }
+
+        // Insert button click event
+        private void btnInsert_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtId.Text) ||
+                string.IsNullOrWhiteSpace(txtName.Text) ||
+                string.IsNullOrWhiteSpace(txtAge.Text))
+            {
+                MessageBox.Show("Please fill all fields.");
+                return;
+            }
+            try
+            {
+                string insertQuery = "INSERT INTO Students (Id, Name, Age) VALUES (@Id, @Name, @Age)";
+                using (SQLiteCommand cmd = new SQLiteCommand(insertQuery, con))
+                {
+                    cmd.Parameters.AddWithValue("@Id", int.Parse(txtId.Text));
+                    cmd.Parameters.AddWithValue("@Name", txtName.Text);
+                    cmd.Parameters.AddWithValue("@Age", int.Parse(txtAge.Text));
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+                }
+                MessageBox.Show("Record inserted successfully!");
+                LoadData();
+                txtId.Clear();
+                txtName.Clear();
+                txtAge.Clear();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error inserting data: " + ex.Message);
+            }
+            finally
+            {
+                con.Close();
+            }
+        }
+    }
+}
+
+
+----------------------------------------------------------------
+FILE: Form1.Designer.cs
+----------------------------------------------------------------
+namespace program7
+{
+    partial class Form1
+    {
+        private System.ComponentModel.IContainer components = null;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        private void InitializeComponent()
+        {
+            this.dataGridView1 = new System.Windows.Forms.DataGridView();
+            this.txtId = new System.Windows.Forms.TextBox();
+            this.txtName = new System.Windows.Forms.TextBox();
+            this.txtAge = new System.Windows.Forms.TextBox();
+            this.btnInsert = new System.Windows.Forms.Button();
+            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
+            this.SuspendLayout();
+            // 
+            // dataGridView1
+            // 
+            this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dataGridView1.Location = new System.Drawing.Point(100, 150);
+            this.dataGridView1.Name = "dataGridView1";
+            this.dataGridView1.RowHeadersWidth = 51;
+            this.dataGridView1.RowTemplate.Height = 24;
+            this.dataGridView1.Size = new System.Drawing.Size(500, 200);
+            this.dataGridView1.TabIndex = 0;
+            // 
+            // txtId
+            // 
+            this.txtId.Location = new System.Drawing.Point(100, 50);
+            this.txtId.Name = "txtId";
+            this.txtId.Size = new System.Drawing.Size(100, 22);
+            this.txtId.TabIndex = 1;
+            // 
+            // txtName
+            // 
+            this.txtName.Location = new System.Drawing.Point(220, 50);
+            this.txtName.Name = "txtName";
+            this.txtName.Size = new System.Drawing.Size(150, 22);
+            this.txtName.TabIndex = 2;
+            // 
+            // txtAge
+            // 
+            this.txtAge.Location = new System.Drawing.Point(390, 50);
+            this.txtAge.Name = "txtAge";
+            this.txtAge.Size = new System.Drawing.Size(100, 22);
+            this.txtAge.TabIndex = 3;
+            // 
+            // btnInsert
+            // 
+            this.btnInsert.Location = new System.Drawing.Point(520, 50);
+            this.btnInsert.Name = "btnInsert";
+            this.btnInsert.Size = new System.Drawing.Size(80, 30);
+            this.btnInsert.TabIndex = 4;
+            this.btnInsert.Text = "Insert";
+            this.btnInsert.UseVisualStyleBackColor = true;
+            this.btnInsert.Click += new System.EventHandler(this.btnInsert_Click);
+            // 
+            // Form1
+            // 
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.ClientSize = new System.Drawing.Size(700, 400);
+            this.Controls.Add(this.btnInsert);
+            this.Controls.Add(this.txtAge);
+            this.Controls.Add(this.txtName);
+            this.Controls.Add(this.txtId);
+            this.Controls.Add(this.dataGridView1);
+            this.Name = "Form1";
+            this.Text = "Insert Record using SQLite";
+            this.Load += new System.EventHandler(this.Form1_Load);
+            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
+            this.ResumeLayout(false);
+            this.PerformLayout();
+        }
+
+        #endregion
+
+        private System.Windows.Forms.DataGridView dataGridView1;
+        private System.Windows.Forms.TextBox txtId;
+        private System.Windows.Forms.TextBox txtName;
+        private System.Windows.Forms.TextBox txtAge;
+        private System.Windows.Forms.Button btnInsert;
+    }
+}
+
+

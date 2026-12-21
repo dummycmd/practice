@@ -1,0 +1,93 @@
+namespace program10
+{
+    partial class Form1
+    {
+        private System.ComponentModel.IContainer components = null;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+                components.Dispose();
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        private void InitializeComponent()
+        {
+            this.dataGridView1 = new System.Windows.Forms.DataGridView();
+            this.txtName = new System.Windows.Forms.TextBox();
+            this.txtAge = new System.Windows.Forms.TextBox();
+            this.txtDepartment = new System.Windows.Forms.TextBox();
+            this.txtSalary = new System.Windows.Forms.TextBox();
+            this.lblName = new System.Windows.Forms.Label();
+            this.lblAge = new System.Windows.Forms.Label();
+            this.lblDepartment = new System.Windows.Forms.Label();
+            this.lblSalary = new System.Windows.Forms.Label();
+            this.btnLoad = new System.Windows.Forms.Button();
+            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
+            this.SuspendLayout();
+
+            this.lblName.AutoSize = true;
+            this.lblName.Location = new System.Drawing.Point(40, 30);
+            this.lblName.Text = "Name:";
+
+            this.lblAge.AutoSize = true;
+            this.lblAge.Location = new System.Drawing.Point(40, 70);
+            this.lblAge.Text = "Age:";
+
+            this.lblDepartment.AutoSize = true;
+            this.lblDepartment.Location = new System.Drawing.Point(40, 110);
+            this.lblDepartment.Text = "Department:";
+
+            this.lblSalary.AutoSize = true;
+            this.lblSalary.Location = new System.Drawing.Point(40, 150);
+            this.lblSalary.Text = "Salary:";
+
+            this.txtName.Location = new System.Drawing.Point(150, 30);
+            this.txtAge.Location = new System.Drawing.Point(150, 70);
+            this.txtDepartment.Location = new System.Drawing.Point(150, 110);
+            this.txtSalary.Location = new System.Drawing.Point(150, 150);
+
+            this.btnLoad.Location = new System.Drawing.Point(350, 70);
+            this.btnLoad.Size = new System.Drawing.Size(80, 30);
+            this.btnLoad.Text = "Load";
+            this.btnLoad.Click += new System.EventHandler(this.btnLoad_Click);
+
+            this.dataGridView1.Location = new System.Drawing.Point(40, 200);
+            this.dataGridView1.Size = new System.Drawing.Size(500, 200);
+
+            this.ClientSize = new System.Drawing.Size(600, 450);
+            this.Controls.Add(this.lblName);
+            this.Controls.Add(this.lblAge);
+            this.Controls.Add(this.lblDepartment);
+            this.Controls.Add(this.lblSalary);
+            this.Controls.Add(this.txtName);
+            this.Controls.Add(this.txtAge);
+            this.Controls.Add(this.txtDepartment);
+            this.Controls.Add(this.txtSalary);
+            this.Controls.Add(this.btnLoad);
+            this.Controls.Add(this.dataGridView1);
+
+            this.Name = "Form1";
+            this.Text = "Employee Information";
+            this.Load += new System.EventHandler(this.Form1_Load);
+            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
+            this.ResumeLayout(false);
+            this.PerformLayout();
+        }
+
+        #endregion
+
+        private System.Windows.Forms.DataGridView dataGridView1;
+        private System.Windows.Forms.TextBox txtName;
+        private System.Windows.Forms.TextBox txtAge;
+        private System.Windows.Forms.TextBox txtDepartment;
+        private System.Windows.Forms.TextBox txtSalary;
+        private System.Windows.Forms.Label lblName;
+        private System.Windows.Forms.Label lblAge;
+        private System.Windows.Forms.Label lblDepartment;
+        private System.Windows.Forms.Label lblSalary;
+        private System.Windows.Forms.Button btnLoad;
+    }
+}

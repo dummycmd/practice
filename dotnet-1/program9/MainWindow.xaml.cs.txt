@@ -1,0 +1,368 @@
+using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace program9
+{
+    public partial class MainWindow : Window
+    {
+        private readonly string connString =
+            @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=EmployeeDB;Integrated Security=True;ConnectRetryCount=0;MultipleActiveResultSets=True";
+
+        private readonly string masterConnString =
+            @"Data Source=(localdb)\MSSQLLocalDB;Integrated Security=True;ConnectRetryCount=0";
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            EnsureDatabaseExists();
+            LoadAllEmployees();
+        }
+
+        private void EnsureDatabaseExists()
+        {
+            try
+            {
+                // Check and create database if it doesn't exist
+                using (SqlConnection con = new SqlConnection(masterConnString))
+                {
+                    con.Open();
+                    string checkDbSql = "SELECT COUNT(*) FROM sys.databases WHERE name = 'EmployeeDB'";
+                    using (SqlCommand cmd = new SqlCommand(checkDbSql, con))
+                    {
+                        int dbCount = (int)cmd.ExecuteScalar();
+                        if (dbCount == 0)
+                        {
+                            string createDbSql = "CREATE DATABASE EmployeeDB";
+                            using (SqlCommand createCmd = new SqlCommand(createDbSql, con))
+                            {
+                                createCmd.ExecuteNonQuery();
+                            }
+                        }
+                    }
+                }
+
+                // Create table if it doesn't exist
+                using (SqlConnection con = new SqlConnection(connString))
+                {
+                    con.Open();
+                    string createTableSql = @"
+                        IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='emp_details' AND xtype='U')
+                        CREATE TABLE emp_details (
+                            Emp_No INT IDENTITY(1,1) PRIMARY KEY,
+                            Name NVARCHAR(50) NOT NULL,
+                            DOB DATE,
+                            Department NVARCHAR(50),
+                            Email NVARCHAR(100),
+                            Phone NVARCHAR(20),
+                            EmpID NVARCHAR(20) UNIQUE
+                        );";
+                    using (SqlCommand cmd = new SqlCommand(createTableSql, con))
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Database setup error: " + ex.Message, "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void btnAdd_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                // Validation
+                if (string.IsNullOrWhiteSpace(txtname.Text))
+                {
+                    MessageBox.Show(" Name is required!", "Validation Error",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    txtname.Focus();
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(txtempid.Text))
+                {
+                    MessageBox.Show(" Employee ID is required!", "Validation Error",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    txtempid.Focus();
+                    return;
+                }
+
+                using (SqlConnection con = new SqlConnection(connString))
+                {
+                    string sql = @"INSERT INTO emp_details (Name, DOB, Department, Email, Phone, EmpID)
+                                   VALUES (@Name, @DOB, @Department, @Email, @Phone, @EmpID)";
+                    using (SqlCommand cmd = new SqlCommand(sql, con))
+                    {
+                        cmd.Parameters.AddWithValue("@Name", txtname.Text.Trim());
+                        cmd.Parameters.AddWithValue("@DOB", (object)txtdob.SelectedDate ?? DBNull.Value);
+                        cmd.Parameters.AddWithValue("@Department", txtdept.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Email", txtemail.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Phone", txtphone.Text.Trim());
+                        cmd.Parameters.AddWithValue("@EmpID", txtempid.Text.Trim());
+
+                        con.Open();
+                        int rows = cmd.ExecuteNonQuery();
+                        if (rows > 0)
+                        {
+                            MessageBox.Show(" Employee record inserted successfully!", "Success",
+                                MessageBoxButton.OK, MessageBoxImage.Information);
+                            ClearAllFields();
+                            LoadAllEmployees();
+                        }
+                        else
+                        {
+                            MessageBox.Show(" Insert operation failed!", "Error",
+                                MessageBoxButton.OK, MessageBoxImage.Error);
+                        }
+                    }
+                }
+            }
+            catch (SqlException sqlEx)
+            {
+                if (sqlEx.Number == 2627) // Unique constraint violation
+                {
+                    MessageBox.Show(" Employee ID already exists! Please use a different ID.",
+                        "Duplicate Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+                else
+                {
+                    MessageBox.Show("Database error: " + sqlEx.Message, "SQL Error",
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error during insert: " + ex.Message, "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void btnSelect_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(txtname.Text))
+                {
+                    MessageBox.Show(" Enter a name to search!", "Search Error",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    txtname.Focus();
+                    return;
+                }
+
+                using (SqlConnection con = new SqlConnection(connString))
+                {
+                    string sql = "SELECT * FROM emp_details WHERE Name LIKE @Name";
+                    using (SqlCommand cmd = new SqlCommand(sql, con))
+                    {
+                        cmd.Parameters.AddWithValue("@Name", "%" + txtname.Text.Trim() + "%");
+                        con.Open();
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                txtempno.Text = reader["Emp_No"].ToString();
+                                txtname.Text = reader["Name"].ToString();
+                                txtdob.SelectedDate = reader["DOB"] == DBNull.Value
+                                    ? (DateTime?)null
+                                    : Convert.ToDateTime(reader["DOB"]);
+                                txtdept.Text = reader["Department"].ToString();
+                                txtemail.Text = reader["Email"].ToString();
+                                txtphone.Text = reader["Phone"].ToString();
+                                txtempid.Text = reader["EmpID"].ToString();
+                                MessageBox.Show(" Employee record found!", "Success",
+                                    MessageBoxButton.OK, MessageBoxImage.Information);
+                            }
+                            else
+                            {
+                                MessageBox.Show(" No employee found with that name!", "Not Found",
+                                    MessageBoxButton.OK, MessageBoxImage.Information);
+                                ClearFieldsExceptName();
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error during search: " + ex.Message, "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void btnUpdate_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(txtempno.Text))
+                {
+                    MessageBox.Show(" Select an employee first (use SELECT) or provide Employee Number!",
+                        "Update Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(txtname.Text))
+                {
+                    MessageBox.Show(" Name is required!", "Validation Error",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                using (SqlConnection con = new SqlConnection(connString))
+                {
+                    string sql = @"UPDATE emp_details
+                                   SET Name = @Name, DOB = @DOB, Department = @Department,
+                                       Email = @Email, Phone = @Phone, EmpID = @EmpID
+                                   WHERE Emp_No = @Emp_No";
+                    using (SqlCommand cmd = new SqlCommand(sql, con))
+                    {
+                        cmd.Parameters.AddWithValue("@Name", txtname.Text.Trim());
+                        cmd.Parameters.AddWithValue("@DOB", (object)txtdob.SelectedDate ?? DBNull.Value);
+                        cmd.Parameters.AddWithValue("@Department", txtdept.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Email", txtemail.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Phone", txtphone.Text.Trim());
+                        cmd.Parameters.AddWithValue("@EmpID", txtempid.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Emp_No", Convert.ToInt32(txtempno.Text));
+
+                        con.Open();
+                        int rows = cmd.ExecuteNonQuery();
+                        if (rows > 0)
+                        {
+                            MessageBox.Show(" Employee record updated successfully!", "Success",
+                                MessageBoxButton.OK, MessageBoxImage.Information);
+                            LoadAllEmployees();
+                        }
+                        else
+                        {
+                            MessageBox.Show("Update operation failed!", "Error",
+                                MessageBoxButton.OK, MessageBoxImage.Error);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error during update: " + ex.Message, "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void btnDelete_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(txtempno.Text))
+                {
+                    MessageBox.Show(" Select an employee first or provide Employee Number!",
+                        "Delete Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                var result = MessageBox.Show($"Are you sure you want to delete employee '{txtname.Text}'?",
+                    "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (result != MessageBoxResult.Yes)
+                    return;
+
+                using (SqlConnection con = new SqlConnection(connString))
+                {
+                    string sql = "DELETE FROM emp_details WHERE Emp_No = @Emp_No";
+                    using (SqlCommand cmd = new SqlCommand(sql, con))
+                    {
+                        cmd.Parameters.AddWithValue("@Emp_No", Convert.ToInt32(txtempno.Text));
+                        con.Open();
+                        int rows = cmd.ExecuteNonQuery();
+                        if (rows > 0)
+                        {
+                            MessageBox.Show(" Employee record deleted successfully!", "Success",
+                                MessageBoxButton.OK, MessageBoxImage.Information);
+                            ClearAllFields();
+                            LoadAllEmployees();
+                        }
+                        else
+                        {
+                            MessageBox.Show("Delete operation failed!", "Error",
+                                MessageBoxButton.OK, MessageBoxImage.Error);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error during delete: " + ex.Message, "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void btnClear_Click(object sender, RoutedEventArgs e)
+        {
+            ClearAllFields();
+        }
+
+        private void btnViewAll_Click(object sender, RoutedEventArgs e)
+        {
+            LoadAllEmployees();
+        }
+
+        private void dgEmployees_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (dgEmployees.SelectedItem != null)
+            {
+                DataRowView row = (DataRowView)dgEmployees.SelectedItem;
+                txtempno.Text = row["Emp_No"].ToString();
+                txtname.Text = row["Name"].ToString();
+                txtdob.SelectedDate = row["DOB"] == DBNull.Value
+                    ? (DateTime?)null
+                    : Convert.ToDateTime(row["DOB"]);
+                txtdept.Text = row["Department"].ToString();
+                txtemail.Text = row["Email"].ToString();
+                txtphone.Text = row["Phone"].ToString();
+                txtempid.Text = row["EmpID"].ToString();
+            }
+        }
+
+        private void ClearAllFields()
+        {
+            txtname.Text = "";
+            txtdob.SelectedDate = null;
+            txtdept.Text = "";
+            txtempno.Text = "";
+            txtemail.Text = "";
+            txtphone.Text = "";
+            txtempid.Text = "";
+            txtname.Focus();
+        }
+
+        private void ClearFieldsExceptName()
+        {
+            txtdob.SelectedDate = null;
+            txtdept.Text = "";
+            txtempno.Text = "";
+            txtemail.Text = "";
+            txtphone.Text = "";
+            txtempid.Text = "";
+        }
+
+        private void LoadAllEmployees()
+        {
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connString))
+                {
+                    string sql = "SELECT * FROM emp_details ORDER BY Emp_No";
+                    SqlDataAdapter adapter = new SqlDataAdapter(sql, con);
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    dgEmployees.ItemsSource = dt.DefaultView;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading employee data: " + ex.Message, "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+    }
+}

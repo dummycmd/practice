@@ -1,0 +1,142 @@
+================================================================
+.NET PRACTICALS (PROGRAMS 1-10) - INITIAL CREATION CHEAT SHEET
+================================================================
+Open in Notepad before creating any project.
+ALWAYS filter Language dropdown to:  C#   (NOT Visual Basic!)
+(C# web projects show "Properties"; VB projects show "My Project".)
+
+----------------------------------------------------------------
+ONE-TIME SETUP (FRESH COLLEGE PC)
+----------------------------------------------------------------
+Visual Studio Installer -> Modify:
+  [Workloads]
+    - ASP.NET and web development           (Programs 1-4)
+      -> right panel (Optional): Additional project templates (previous versions)
+    - .NET desktop development              (Programs 5-10)
+  [Individual components]
+    - .NET Framework project and item templates
+    - .NET Framework 4.8 targeting pack
+    - SQL Server Express LocalDB            (Program 9)
+
+NuGet packages (Tools -> NuGet Package Manager -> Manage NuGet Packages for Solution):
+  - Programs 7 & 10 (SQLite) : System.Data.SQLite.Core   (NOT System.Data.SQLite v2!)
+  - Program 9 (.NET 8/10)    : System.Data.SqlClient     (NOT SQLite!)
+                               (Built-in on .NET Framework 4.8)
+
+LocalDB command (CMD/PowerShell, for Program 9):
+  sqllocaldb start MSSQLLocalDB
+  (If missing: sqllocaldb create MSSQLLocalDB  then  sqllocaldb start MSSQLLocalDB)
+
+----------------------------------------------------------------
+PROGRAM 1 - College Website (Master Page)
+----------------------------------------------------------------
+1. Create a new project -> Language: C# -> ASP.NET Web Application (.NET Framework)
+2. Name: program1 | Framework: .NET Framework 4.8 -> Create
+3. Select: Empty -> check [Web Forms] -> Create
+4. Right-click program1 -> Add -> New Item -> Web -> Web Forms -> Web Forms Master Page -> Site.Master
+   (If VS creates Site1.Master / Site1, make .cs and .designer.cs class names match Inherits!)
+5. Add 3 pages using: Web -> Web Forms -> "Web Form with Master Page" (pick Site.Master):
+   - Home.aspx
+   - About.aspx
+   - Contact.aspx
+6. Right-click Home.aspx -> Set As Start Page -> F5
+
+----------------------------------------------------------------
+PROGRAM 2 - Online Examination System
+----------------------------------------------------------------
+1. Create a new project -> Language: C# -> ASP.NET Web Application (.NET Framework)
+2. Name: program2 | Framework: .NET Framework 4.8 -> Create
+3. Select: Empty -> check [Web Forms] -> Create
+4. Add 2 pages using: Web -> Web Forms -> "Web Form":
+   - Login.aspx
+   - Exam.aspx
+5. Right-click Login.aspx -> Set As Start Page -> F5
+   (Login: student / 1234)
+
+----------------------------------------------------------------
+PROGRAM 3 - Online Mobile Phone Shop
+----------------------------------------------------------------
+1. Create a new project -> Language: C# -> ASP.NET Web Application (.NET Framework)
+2. Name: program3 | Framework: .NET Framework 4.8 -> Create
+3. Select: Empty -> check [Web Forms] -> Create
+4. Create 4 folders (right-click program3 -> Add -> New Folder):
+   - Models   (may already exist)
+   - Data
+   - Styles
+   - Images
+5. Add files inside folders:
+   - Models -> Add -> Class -> MobilePhone.cs
+   - Data   -> Add -> Class -> MobilePhoneData.cs
+   - Styles -> Add -> Style Sheet -> style.css
+   - Images -> Add -> Existing Item -> iphone.jpg, Galaxy.jpg (capital G), pixel.jpg
+   - program3 -> Add -> New Item -> Web -> Web Forms -> Web Form -> Catalog.aspx
+6. Right-click Catalog.aspx -> Set As Start Page -> F5
+
+----------------------------------------------------------------
+PROGRAM 4 - Online Registration Form (ViewState + GridView)
+----------------------------------------------------------------
+1. Create a new project -> Language: C# -> ASP.NET Web Application (.NET Framework)
+2. Name: program4 | Framework: .NET Framework 4.8 -> Create
+3. Select: Empty -> check [Web Forms] -> Create
+4. Add files:
+   - Add -> New Item -> Style Sheet -> Style.css
+   - Add -> New Item -> Web -> Web Forms -> Web Form -> OnlineForm.aspx
+5. Right-click OnlineForm.aspx -> Set As Start Page -> F5
+
+----------------------------------------------------------------
+PROGRAM 5 - Student Information Using Inheritance (Console)
+----------------------------------------------------------------
+1. Create a new project -> Language: C# -> Console App (.NET Framework)
+2. Name: program5 | Framework: .NET Framework 4.8 -> Create
+3. Paste code into Program.cs
+4. Press Ctrl+F5 (keeps console window open)
+
+----------------------------------------------------------------
+PROGRAM 6 - Sales Bill Preparation Using Interface (Console)
+----------------------------------------------------------------
+1. Create a new project -> Language: C# -> Console App (.NET Framework)
+2. Name: 6_SalesBillPreparation (or program6) | Framework: .NET Framework 4.8 -> Create
+3. Paste code into Program.cs
+4. Press Ctrl+F5 (keeps console window open)
+
+----------------------------------------------------------------
+PROGRAM 7 - Insert Record Using DataGridView & SQLite (WinForms)
+----------------------------------------------------------------
+1. Create a new project -> Language: C# -> Windows Forms App (.NET Framework)
+2. Name: program7 | Framework: .NET Framework 4.8 -> Create
+3. Install NuGet: Tools -> NuGet Package Manager -> Manage NuGet Packages for Solution
+   -> Browse -> install: System.Data.SQLite.Core
+4. Paste code into: Program.cs, Form1.cs, Form1.Designer.cs
+5. Press F5  (StudentDB.sqlite is created automatically in bin\Debug\)
+
+----------------------------------------------------------------
+PROGRAM 8 - Create User Login Form (WinForms)
+----------------------------------------------------------------
+1. Create a new project -> Language: C# -> Windows Forms App (.NET Framework)
+2. Name: program8 | Framework: .NET Framework 4.8 -> Create
+3. Paste code into: Program.cs, Form1.cs, Form1.Designer.cs
+4. Press F5  (Login: admin / 1234)
+
+----------------------------------------------------------------
+PROGRAM 9 - ADO.NET Employee CRUD (WPF + SQL Server LocalDB)
+----------------------------------------------------------------
+1. Start LocalDB in CMD/PowerShell:  sqllocaldb start MSSQLLocalDB
+2. Create a new project -> Language: C# -> WPF Application (.NET Framework)
+   (If only .NET 8 / .NET 10 shows, pick WPF Application -> .NET 10 AND do step 4!)
+3. Name: program9 -> Create
+4. Install NuGet (REQUIRED on .NET 8/10; built-in on .NET Framework 4.8):
+   Tools -> NuGet Package Manager -> Manage NuGet Packages for Solution
+   -> Browse -> install: System.Data.SqlClient   (NOT System.Data.SQLite!)
+5. Paste code into: App.xaml, App.xaml.cs, MainWindow.xaml, MainWindow.xaml.cs
+   (Match namespace / x:Class to your project name if different from "program9")
+6. Press F5  (EmployeeDB & emp_details table are created automatically!)
+
+----------------------------------------------------------------
+PROGRAM 10 - Display Employee Info from Database (WinForms + SQLite)
+----------------------------------------------------------------
+1. Create a new project -> Language: C# -> Windows Forms App (.NET Framework)
+2. Name: program10 | Framework: .NET Framework 4.8 -> Create
+3. Install NuGet: Tools -> NuGet Package Manager -> Manage NuGet Packages for Solution
+   -> Browse -> install: System.Data.SQLite.Core
+4. Paste code into: Program.cs, Form1.cs, Form1.Designer.cs
+5. Press F5  (EmployeeDB.sqlite is created automatically in bin\Debug\)
