@@ -1,7 +1,0 @@
-D:\practicals-2\dotnet\program2\bin\program2.dll.config
-D:\practicals-2\dotnet\program2\bin\program2.dll
-D:\practicals-2\dotnet\program2\bin\program2.pdb
-D:\practicals-2\dotnet\program2\obj\Debug\program2.csproj.AssemblyReference.cache
-D:\practicals-2\dotnet\program2\obj\Debug\program2.csproj.CoreCompileInputs.cache
-D:\practicals-2\dotnet\program2\obj\Debug\program2.dll
-D:\practicals-2\dotnet\program2\obj\Debug\program2.pdb
