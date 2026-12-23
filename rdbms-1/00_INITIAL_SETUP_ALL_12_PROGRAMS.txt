@@ -1,0 +1,80 @@
+================================================================
+RDBMS PRACTICALS (PROGRAMS 1-12) - OVERALL REQUIREMENTS
+& INITIAL SETUP CHEAT SHEET
+================================================================
+Open in Notepad before starting any RDBMS practical.
+
+----------------------------------------------------------------
+BEST DATABASE ENGINE FOR ALL 12 PROGRAMS
+----------------------------------------------------------------
+* Oracle (RECOMMENDED â€” runs ALL 12 programs, including PL/SQL Triggers,
+  LOCK TABLE, SAVEPOINT, and ORDBMS CREATE TYPE AS OBJECT!):
+    - Oracle XE / Oracle 19c / 21c with SQL*Plus or SQL Developer
+    - OR free browser option: https://livesql.oracle.com (no install!)
+      (Note: Live SQL restricts CREATE USER / DBA commands in Ex 9 & 12.)
+
+* MySQL Workbench / MariaDB:
+    - Works well for Programs 1, 2, 3, 4, 5, 8, 10 (with tiny edits noted below).
+    - Does NOT support Oracle PL/SQL triggers (:NEW, RAISE_APPLICATION_ERROR)
+      or Oracle ORDBMS (CREATE TYPE AS OBJECT) in Programs 6, 11, 12.
+
+----------------------------------------------------------------
+ORACLE vs MYSQL QUICK TRANSLATION TABLE
+----------------------------------------------------------------
+Feature                  | Oracle SQL                | MySQL
+-------------------------|---------------------------|------------------------
+String type              | VARCHAR2(50)              | VARCHAR(50)
+Number with decimals     | NUMBER(8,2) / DECIMAL     | DECIMAL(8,2)
+Date literal             | DATE '2025-02-01'         | DATE '2025-02-01' (ANSI works in both!)
+String to Date           | TO_DATE('2025-12-25','YYYY-MM-DD') | '2025-12-25'
+Set Difference           | MINUS                     | EXCEPT (MySQL 8.0.31+)
+Start Transaction        | Implicit (automatic!)     | SET autocommit=0; START TRANSACTION;
+ON UPDATE CASCADE        | NOT supported!            | Supported
+Subquery Table Alias     | ) ALL_SHIPMENTS (NO "AS") | ) AS ALL_SHIPMENTS
+End PL/SQL / Type block  | /  (slash on its own line)| DELIMITER // ... END //
+Create User (Oracle 12c+)| ALTER SESSION SET "_ORACLE_SCRIPT"=true; | CREATE USER ...
+
+----------------------------------------------------------------
+CRITICAL LAB-DAY TIPS
+----------------------------------------------------------------
+1. Table Name Collisions!
+   Several programs reuse the same table names (STUDENT, PRODUCT, CUSTOMER, ORDERS).
+   Run each program in a fresh schema/database OR drop previous tables first
+   (always DROP child tables with Foreign Keys BEFORE parent tables!).
+2. Notepad Save Rule (if saving .sql files):
+   File -> Save As -> Save as type: All Files (*.*) -> program1.sql
+3. In SQL*Plus / SQL Developer:
+   Every normal SQL statement ends with  ;
+   Every PL/SQL block (CREATE TRIGGER, CREATE TYPE, CREATE TYPE BODY) ends with  /  alone on the next line!
+
+----------------------------------------------------------------
+COMPLETE MAP OF ALL 12 PROGRAMS (+ PDF BUGS FIXED!)
+----------------------------------------------------------------
+Program 1  : Primary Key & Foreign Key (STUDENT, COURSE, ENROLLMENT)
+             Engine: Oracle / MySQL | PDF fixes: None (clean!).
+Program 2  : Transaction Management (SAVEPOINT, ROLLBACK TO, COMMIT)
+             Engine: Oracle / MySQL | Note: MySQL needs START TRANSACTION first.
+Program 3  : Relational Model & Integrity Constraints (PK, FK, UNIQUE, NOT NULL, CHECK)
+             Engine: Oracle / MySQL | PDF fixes: Removed unsupported ON UPDATE CASCADE (Oracle)
+                                                 and duplicate Student 104 INSERT.
+Program 4  : Logical Design, Views, ALTER & DROP (BOOK, MEMBER, BORROW, BORROWDETAILS)
+             Engine: Oracle         | PDF fixes: Fixed "BORROW DETAILS" space typo -> BORROWDETAILS.
+Program 5  : Online Food Delivery DB (RESTAURANT, FOOD_ITEM, CUSTOMER, ORDERS)
+             Engine: Oracle / MySQL | PDF fixes: Used ANSI DATE 'YYYY-MM-DD' literals.
+Program 6  : Set Ops, Nested Queries, Aggregates, NULLs & PL/SQL Triggers
+             Engine: Oracle         | PDF fixes: EXCEPT -> MINUS; reordered check trigger first.
+Program 7  : ACID Properties, Concurrency, LOCK TABLE & SAVEPOINT
+             Engine: Oracle         | PDF fixes: None (drop Program 6 PRODUCT first!).
+Program 8  : Schema Refinement & Normal Forms (1NF -> 2NF -> 3NF + Lossless Join)
+             Engine: Oracle / MySQL | PDF fixes: None (clean!).
+Program 9  : Database Security (DAC/MAC) & Concurrency Control (2PL, FOR UPDATE)
+             Engine: Oracle (DBA)   | PDF fixes: Removed SQL Server "BEGIN TRANSACTION;";
+                                                 added GRANT UPDATE before REVOKE UPDATE;
+                                                 added _ORACLE_SCRIPT note for Oracle 12c+.
+Program 10 : Parallel & Distributed Databases (Horizontal Fragmentation, UNION ALL)
+             Engine: Oracle / MySQL | PDF fixes: Removed "AS" before ALL_SHIPMENTS alias.
+Program 11 : Object Database Systems - ORDBMS (CREATE TYPE AS OBJECT, Inheritance)
+             Engine: Oracle ONLY    | PDF fixes: Added "/" terminators after TYPE/BODY blocks.
+Program 12 : Integrated Supply Chain Mini-Project (All 5 Units Combined)
+             Engine: Oracle         | PDF fixes: Added missing sample INSERTs, "/" terminators,
+                                                 renamed constraint fk_prod -> fk_sc_prod.

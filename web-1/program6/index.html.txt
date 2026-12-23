@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Function Registration</title>
+    <script>
+        function validateForm() {
+            let name = document.getElementById("name").value.trim();
+            let college = document.getElementById("college").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let phone = document.getElementById("phone").value.trim();
+            let year = document.getElementById("year").value;
+            let event = document.getElementById("event").value;
+
+            /* Check name */
+            if (name === "") {
+                alert("Please enter your name");
+                return false;
+            }
+            if (!/^[A-Za-z ]+$/.test(name)) {
+                alert("Name should contain only letters");
+                return false;
+            }
+            /* Check college */
+            if (college === "") {
+                alert("Please enter college name");
+                return false;
+            }
+            /* Check email */
+            if (!/^[^ ]+@[^ ]+\.[a-z]{2,3}$/i.test(email)) {
+                alert("Enter a valid email");
+                return false;
+            }
+            /* Check phone */
+            if (!/^[0-9]{10}$/.test(phone)) {
+                alert("Phone number must contain 10 digits");
+                return false;
+            }
+            /* Check year */
+            if (year === "") {
+                alert("Please select your year");
+                return false;
+            }
+            /* Check event */
+            if (event === "") {
+                alert("Please select an event");
+                return false;
+            }
+
+            alert("Registration Successful!");
+            return true;
+        }
+    </script>
+</head>
+<body>
+    <center>
+        <h1>INTER-COLLEGIATE CULTURAL FEST</h1>
+        <h2>Registration Form</h2>
+        <form onsubmit="return validateForm()">
+            <table cellpadding="8">
+                <tr>
+                    <td>Student Name:</td>
+                    <td><input type="text" id="name"></td>
+                </tr>
+                <tr>
+                    <td>College Name:</td>
+                    <td><input type="text" id="college"></td>
+                </tr>
+                <tr>
+                    <td>Email:</td>
+                    <td><input type="text" id="email"></td>
+                </tr>
+                <tr>
+                    <td>Mobile Number:</td>
+                    <td><input type="text" id="phone" maxlength="10"></td>
+                </tr>
+                <tr>
+                    <td>Gender:</td>
+                    <td>
+                        <input type="radio" name="gender" value="Male"> Male
+                        <input type="radio" name="gender" value="Female"> Female
+                        <input type="radio" name="gender" value="Other"> Other
+                    </td>
+                </tr>
+                <tr>
+                    <td>Year of Study:</td>
+                    <td>
+                        <select id="year">
+                            <option value="">--Select--</option>
+                            <option>First Year</option>
+                            <option>Second Year</option>
+                            <option>Third Year</option>
+                            <option>Final Year</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Event:</td>
+                    <td>
+                        <select id="event">
+                            <option value="">--Select Event--</option>
+                            <option>Quiz</option>
+                            <option>Dance</option>
+                            <option>Music</option>
+                            <option>Debate</option>
+                            <option>Photography</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Accommodation:</td>
+                    <td><input type="checkbox" id="accommodation"> Required</td>
+                </tr>
+                <tr>
+                    <td>Comments:</td>
+                    <td><textarea rows="4" cols="30" id="comments"></textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="center">
+                        <input type="submit" value="Register">
+                        <input type="reset" value="Clear">
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </center>
+</body>
+</html>

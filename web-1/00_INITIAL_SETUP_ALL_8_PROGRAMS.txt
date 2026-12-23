@@ -1,0 +1,130 @@
+================================================================
+WEB APPLICATION DEVELOPMENT (PROGRAMS 1-8) - OVERALL REQUIREMENTS
+& INITIAL SETUP CHEAT SHEET
+================================================================
+Open in Notepad before starting any practical.
+
+----------------------------------------------------------------
+ONE-TIME SETUP (FRESH COLLEGE PC)
+----------------------------------------------------------------
+Programs 1-6 (HTML / CSS / JavaScript):
+  - Software needed : Notepad (or VS Code) + ANY browser (Chrome / Edge / Firefox)
+  - Extra installs  : NONE! Double-click the main .html file to run.
+
+Programs 7-8 (XML + DTD + XSLT):
+  - Software needed : Notepad + Modern Browser + Local HTTP Server
+  - WHY HTTP SERVER? Chrome/Edge BLOCK local file:// XML files from loading
+    external .xsl stylesheets due to CORS security (blank page!).
+  - How to run local server (pick ONE):
+      1) Included PowerShell server (no extra install needed!):
+           powershell -ExecutionPolicy Bypass -File D:\practicals-2\web\start_server.ps1
+      2) Python (if installed):
+           cd <folder containing program7 & program8>
+           python -m http.server 8000
+      3) VS Code "Live Server" extension (right-click -> Open with Live Server)
+      4) Firefox (or open the pre-transformed output_transformed.html preview!)
+  - Browser URLs when server is running:
+      Program 7 : http://localhost:8000/program7/customers.xml
+      Program 8 : http://localhost:8000/program8/students.xml
+
+----------------------------------------------------------------
+CRITICAL NOTEPAD SAVE RULE (ALL 8 PROGRAMS!)
+----------------------------------------------------------------
+When saving ANY code file in Notepad:
+  File -> Save As
+    -> Save as type : All Files (*.*)      <-- DO NOT leave it as Text Documents (*.txt)!
+    -> Encoding     : UTF-8
+    -> File name    : index.html / world.html / customers.xml / customers.xsl / etc.
+(If you forget "All Files", Windows silently saves index.html.txt and it opens as plain text!)
+
+----------------------------------------------------------------
+COMPLETE FILE & LAUNCH MAP (PROGRAMS 1-8)
+----------------------------------------------------------------
+PROGRAM 1 - College Website (Advanced HTML5 Tags)
+  Folder      : program1\
+  Files       : index.html, college_logo.png, college.jpg
+  Open to run : index.html
+  Watch out   : Keep both images in same folder; space before alt="College Campus".
+
+PROGRAM 2 - Country Information Website (Hyperlinks)
+  Folder      : program2\
+  Files       : world.html, india.html, usa.html, japan.html, uk.html, australia.html
+  Open to run : world.html
+  Watch out   : PDF forgot australia.html! Make sure ALL 6 files exist & stay lowercase.
+
+PROGRAM 3 - Lists and Table Format Data
+  Folder      : program3\
+  Files       : index.html
+  Open to run : index.html
+  Watch out   : Nested <ul> must sit INSIDE the parent <li>...</li> tag.
+
+PROGRAM 4 - Hospital Website (Frames & Framesets)
+  Folder      : program4\
+  Files       : hospital.html, header.html, menu.html, home.html,
+                about.html, services.html, doctors.html, contact.html
+  Open to run : hospital.html   (NOT home.html!)
+  Watch out   : NO <body> tag around <frameset>; target="display" must match name="display".
+
+PROGRAM 5 - Bio-Data Webpage
+  Folder      : program5\
+  Files       : index.html, profile.jpg
+  Open to run : index.html
+  Watch out   : Keep profile.jpg in same folder; close header row with </tr> (PDF typo had <tr>).
+
+PROGRAM 6 - Inter-Collegiate Registration Form (JS Validation)
+  Folder      : program6\
+  Files       : index.html
+  Open to run : index.html
+  Watch out   : Use type="text" on email (not type="email") so JS alert() runs instead of browser tooltip;
+                keep "return" in onsubmit="return validateForm()".
+
+PROGRAM 7 - Customer Details (XML + DTD + XSL Transformation)
+  Folder      : program7\
+  Files       : customers.xml, customers.dtd, customers.xsl  (+ output_transformed.html preview)
+  Open to run : http://localhost:8000/program7/customers.xml  (via local HTTP server!)
+  Watch out   : XML is strictly case-sensitive; @id selects attribute, name selects child element.
+
+PROGRAM 8 - Student Personal Details (Nested XML + XSL Cards)
+  Folder      : program8\
+  Files       : students.xml, students.xsl  (+ output_transformed.html preview)
+  Open to run : http://localhost:8000/program8/students.xml   (via local HTTP server!)
+  Watch out   : Save stylesheet as students.xsl (PDF typo said students.xml);
+                include <?xml-stylesheet type="text/xsl" href="students.xsl"?> on line 2;
+                include <doorNo> and <street> inside <address>.
+
+
+----------------------------------------------------------------
+COMMANDS FOR PROGRAMS 7 & 8 (NO ADMIN, NO INTERNET!)
+----------------------------------------------------------------
+NOTE: Modern Chrome (2026) REMOVED built-in XSLT support!
+      Even on http://localhost:8000/, Chrome may show raw XML with:
+      "It uses XSLT, which the browser does not support."
+      Use Option C (PowerShell -> output.html) to ALWAYS see the styled table/cards!
+
+OPTION A - Python Local Server (NO admin, NO internet, NO pip install):
+  Open CMD or PowerShell inside your folder and run:
+    python -m http.server 8000
+    (If "python" is not found, try:  py -m http.server 8000)
+
+  Browser links:
+    - If run inside web\ or web-1\ :
+        http://localhost:8000/program7/customers.xml
+        http://localhost:8000/program8/students.xml
+    - If run inside program7\ :
+        http://localhost:8000/customers.xml
+    - If run inside program8\ :
+        http://localhost:8000/students.xml
+  (Press Ctrl+C in terminal to stop.)
+
+OPTION B - IIS Express (comes with Visual Studio, NO admin):
+  In PowerShell inside your folder (note the "&" and "$PWD"!):
+    & "C:\Program Files\IIS Express\iisexpress.exe" /path:"$PWD" /port:8000
+  Then open the FULL filename URL (e.g. http://localhost:8000/customers.xml).
+  (Opening http://localhost:8000/ gives 403.14 because directory listing is off.)
+
+OPTION C - Convert XML + XSL -> output.html (BEST! NO server, NO Python, NO admin, NO internet!):
+  Program 7 (run in PowerShell inside program7\ — make sure file is named customers.xsl, plural!):
+    $x = New-Object System.Xml.Xsl.XslCompiledTransform; $x.Load("$PWD\customers.xsl"); $s = New-Object System.Xml.XmlReaderSettings; $s.DtdProcessing = 'Ignore'; $r = [System.Xml.XmlReader]::Create("$PWD\customers.xml", $s); $w = [System.Xml.XmlWriter]::Create("$PWD\output.html", $x.OutputSettings); $x.Transform($r, $w); $r.Close(); $w.Close(); Start-Process "$PWD\output.html"
+
+  Program 8 (run in PowerShell inside program8\):
+    $x = New-Object System.Xml.Xsl.XslCompiledTransform; $x.Load("$PWD\students.xsl"); $s = New-Object System.Xml.XmlReaderSettings; $s.DtdProcessing = 'Ignore'; $r = [System.Xml.XmlReader]::Create("$PWD\students.xml", $s); $w = [System.Xml.XmlWriter]::Create("$PWD\output.html", $x.OutputSettings); $x.Transform($r, $w); $r.Close(); $w.Close(); Start-Process "$PWD\output.html"

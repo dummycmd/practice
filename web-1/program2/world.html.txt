@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>World Countries</title>
+</head>
+<body>
+    <header>
+        <center>
+            <h1>Countries of the World</h1>
+            <p>Click on a country to know more</p>
+        </center>
+    </header>
+    <hr>
+    <main>
+        <p>
+            The world consists of many beautiful countries. Some important countries are
+            <a href="india.html">India</a>,
+            <a href="usa.html">United States</a>,
+            <a href="japan.html">Japan</a>,
+            <a href="uk.html">United Kingdom</a> and
+            <a href="australia.html">Australia</a>.
+        </p>
+        <h2>Country List</h2>
+        <ol>
+            <li><a href="india.html">India</a></li>
+            <li><a href="usa.html">United States</a></li>
+            <li><a href="japan.html">Japan</a></li>
+            <li><a href="uk.html">United Kingdom</a></li>
+            <li><a href="australia.html">Australia</a></li>
+        </ol>
+    </main>
+    <hr>
+    <footer>
+        <center>World Information Portal</center>
+    </footer>
+</body>
+</html>

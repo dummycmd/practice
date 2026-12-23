@@ -1,0 +1,96 @@
+================================================================
+Program 7: ACID Properties, Concurrency, Locking & Transactions
+================================================================
+DATABASE    : Oracle SQL (runs as-is!).
+EXTRA SETUP : If PRODUCT table already exists from Program 6, drop ORDERS & PRODUCT first
+              (or run in a separate schema/session!).
+
+STEP-BY-STEP:
+1. Create PRODUCT and SALES tables, insert Printer (20) & Scanner (15), COMMIT.
+2. Insert Sale 101 + reduce Printer by 5 + COMMIT (Durability).
+3. Insert Sale 102 + reduce Scanner by 3 + ROLLBACK (Atomicity — Sale 102 disappears!).
+4. Run the two Scanner updates (-2, -3) with COMMIT (Scanner = 10).
+5. Run LOCK TABLE PRODUCT IN EXCLUSIVE MODE -> update Printer -1 -> COMMIT (releases lock!).
+6. Run SAVEPOINT sp1 -> update Scanner -10 -> ROLLBACK TO sp1 -> COMMIT (Scanner stays 10!).
+7. Final check: Printer = 14, Scanner = 10, SALES has only SaleID 101.
+
+WATCH OUT / CLASSIC TRAPS:
+- Note: Program 6 also used a table named PRODUCT! Drop Program 6's ORDERS and PRODUCT first
+  before running Program 7 in the same Oracle schema.
+- LOCK TABLE ... IN EXCLUSIVE MODE is automatically released by COMMIT or ROLLBACK.
+
+KEY CONCEPTS & LIKELY VIVA QUESTIONS:
+Q: Explain ACID using this program.
+A: Atomicity   -> Sale 102 + stock update undone together by ROLLBACK.
+   Consistency -> CHECK (Stock >= 0) prevents negative stock.
+   Isolation   -> LOCK TABLE prevents other users from modifying PRODUCT mid-transaction.
+   Durability  -> COMMIT permanently saves Sale 101 even after closing/restarting DB.
+
+Q: Shared Lock vs Exclusive Lock?
+A: Shared Lock (READ) allows multiple transactions to read simultaneously, no writes.
+   Exclusive Lock (WRITE) gives ONE transaction sole access to read AND modify; others wait.
+
+Q: What is a Deadlock?
+A: Two transactions each hold a lock the other needs, waiting forever. DBMS detects it using a
+   wait-for graph and aborts/rolls back one transaction to break the cycle.
+
+================================================================
+COPY-PASTE SQL SOURCE CODE (program7.sql)
+================================================================
+
+-- EX NO 7: ACID PROPERTIES, CONCURRENCY, LOCKING & TRANSACTION SUPPORT
+-- Oracle SQL syntax (NUMBER, VARCHAR2, LOCK TABLE ... IN EXCLUSIVE MODE).
+
+CREATE TABLE PRODUCT (
+    ProductID   NUMBER PRIMARY KEY,
+    ProductName VARCHAR2(50),
+    Stock       NUMBER CHECK (Stock >= 0)
+);
+
+CREATE TABLE SALES (
+    SaleID    NUMBER PRIMARY KEY,
+    ProductID NUMBER,
+    Quantity  NUMBER CHECK (Quantity > 0),
+    CONSTRAINT fk_prod FOREIGN KEY (ProductID) REFERENCES PRODUCT(ProductID)
+);
+
+INSERT INTO PRODUCT VALUES (1, 'Printer', 20);
+INSERT INTO PRODUCT VALUES (2, 'Scanner', 15);
+COMMIT;
+
+SELECT * FROM PRODUCT;
+SELECT * FROM SALES;
+
+-- Durability (COMMIT)
+INSERT INTO SALES VALUES (101, 1, 5);
+UPDATE PRODUCT SET Stock = Stock - 5 WHERE ProductID = 1;
+COMMIT;
+
+-- Atomicity (ROLLBACK)
+INSERT INTO SALES VALUES (102, 2, 3);
+UPDATE PRODUCT SET Stock = Stock - 3 WHERE ProductID = 2;
+ROLLBACK;
+
+SELECT * FROM PRODUCT;   -- Printer=15, Scanner=15 (Sale 102 undone!)
+SELECT * FROM SALES;     -- Only Sale 101 remains
+
+-- Sequential updates (simulating schedule)
+UPDATE PRODUCT SET Stock = Stock - 2 WHERE ProductID = 2;
+COMMIT;
+UPDATE PRODUCT SET Stock = Stock - 3 WHERE ProductID = 2;
+COMMIT;
+
+-- Lock-based concurrency control (Isolation)
+LOCK TABLE PRODUCT IN EXCLUSIVE MODE;
+UPDATE PRODUCT SET Stock = Stock - 1 WHERE ProductID = 1;
+COMMIT;
+
+-- Partial rollback using SAVEPOINT
+SAVEPOINT sp1;
+UPDATE PRODUCT SET Stock = Stock - 10 WHERE ProductID = 2;
+ROLLBACK TO sp1;
+COMMIT;
+
+-- Final state: Printer = 14, Scanner = 10, Sales = [101]
+SELECT * FROM PRODUCT;
+SELECT * FROM SALES;

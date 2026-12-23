@@ -1,0 +1,100 @@
+================================================================
+Program 8: Schema Refinement and Normal Forms (1NF -> 2NF -> 3NF)
+================================================================
+DATABASE    : Oracle SQL (runs as-is!). In MySQL change NUMBER(8,2) -> DECIMAL(8,2).
+EXTRA SETUP : Drop old CUSTOMER/PRODUCT/ORDER_ITEM tables if leftover from earlier programs!
+
+STEP-BY-STEP:
+1. Create ORDER_DETAILS and insert both rows -> note 'Arjun'/'Chennai' repeats on every product!
+2. Create the 3 normalized tables: CUSTOMER, PRODUCT, ORDER_ITEM.
+3. Insert each customer/product ONCE, and insert quantities in ORDER_ITEM.
+4. Run the final 3-table JOIN -> confirm it reconstructs the exact original 2 rows (Lossless Join!).
+
+WATCH OUT / CLASSIC TRAPS:
+- ORDER_ITEM uses a COMPOSITE Primary Key: PRIMARY KEY (OrderID, ProductID).
+- If CUSTOMER or PRODUCT tables already exist from Programs 5/6/7, drop them (or drop child tables first)
+  before running Program 8.
+
+KEY CONCEPTS & LIKELY VIVA QUESTIONS:
+Q: What are the 3 anomalies in unnormalized tables?
+A: Insertion anomaly (cannot add a product without an order),
+   Update anomaly (changing Arjun's city requires updating every row),
+   Deletion anomaly (deleting an order wipes out the product/customer info).
+
+Q: Explain 1NF, 2NF, and 3NF briefly.
+A: 1NF -> Atomic (single) values per cell, no repeating groups.
+   2NF -> In 1NF + NO partial dependency (non-key columns depend on the FULL composite PK).
+          (CustomerName depended only on OrderID; ProductName/Price only on ProductID -> split out!)
+   3NF -> In 2NF + NO transitive dependency (non-key column cannot depend on another non-key column).
+
+Q: What is a Functional Dependency (FD)?
+A: X -> Y means knowing X uniquely determines Y (e.g., ProductID -> ProductName, Price).
+
+Q: What is a Lossless Join decomposition?
+A: When joining the decomposed tables back together yields the EXACT original rows —
+   no lost rows and no fake extra (spurious) rows!
+
+================================================================
+COPY-PASTE SQL SOURCE CODE (program8.sql)
+================================================================
+
+-- EX NO 8: SCHEMA REFINEMENT AND NORMAL FORMS
+-- Target: Oracle SQL (MySQL: replace NUMBER(8,2) -> DECIMAL(8,2)).
+
+-- Unnormalized / 1NF table (contains redundancy & partial dependencies!)
+CREATE TABLE ORDER_DETAILS (
+    OrderID      INT,
+    CustomerName VARCHAR(50),
+    CustomerCity VARCHAR(50),
+    ProductID    INT,
+    ProductName  VARCHAR(50),
+    Price        NUMBER(8,2),
+    Quantity     INT
+);
+
+INSERT INTO ORDER_DETAILS VALUES (1, 'Arjun', 'Chennai', 101, 'Laptop', 55000, 2);
+INSERT INTO ORDER_DETAILS VALUES (1, 'Arjun', 'Chennai', 102, 'Mouse',    500, 1);
+COMMIT;
+
+-- Observe repeated customer data (Arjun, Chennai) on every row!
+SELECT * FROM ORDER_DETAILS;
+
+-- Decomposed 2NF / 3NF tables
+CREATE TABLE CUSTOMER (
+    OrderID      INT PRIMARY KEY,
+    CustomerName VARCHAR(50),
+    CustomerCity VARCHAR(50)
+);
+
+CREATE TABLE PRODUCT (
+    ProductID   INT PRIMARY KEY,
+    ProductName VARCHAR(50),
+    Price       NUMBER(8,2)
+);
+
+CREATE TABLE ORDER_ITEM (
+    OrderID   INT,
+    ProductID INT,
+    Quantity  INT,
+    PRIMARY KEY (OrderID, ProductID),
+    CONSTRAINT fk_order   FOREIGN KEY (OrderID)   REFERENCES CUSTOMER(OrderID),
+    CONSTRAINT fk_product FOREIGN KEY (ProductID) REFERENCES PRODUCT(ProductID)
+);
+
+INSERT INTO CUSTOMER VALUES (1, 'Arjun', 'Chennai');
+INSERT INTO PRODUCT  VALUES (101, 'Laptop', 55000);
+INSERT INTO PRODUCT  VALUES (102, 'Mouse',    500);
+INSERT INTO ORDER_ITEM VALUES (1, 101, 2);
+INSERT INTO ORDER_ITEM VALUES (1, 102, 1);
+COMMIT;
+
+SELECT * FROM CUSTOMER;
+SELECT * FROM PRODUCT;
+SELECT * FROM ORDER_ITEM;
+
+-- Verify LOSSLESS JOIN (must recreate exact original ORDER_DETAILS rows!)
+SELECT c.OrderID, c.CustomerName, c.CustomerCity,
+       p.ProductID, p.ProductName, p.Price, o.Quantity
+FROM CUSTOMER c
+JOIN ORDER_ITEM o ON c.OrderID = o.OrderID
+JOIN PRODUCT p    ON o.ProductID = p.ProductID;

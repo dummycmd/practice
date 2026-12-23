@@ -1,0 +1,79 @@
+================================================================
+Program 3: Relational Model and Integrity Constraints
+================================================================
+DATABASE    : Oracle (runs as-is) OR MySQL (uncomment ON UPDATE CASCADE if desired)
+EXTRA SETUP : None.
+
+STEP-BY-STEP:
+1. Create DEPARTMENT and STUDENT tables with PRIMARY KEY, UNIQUE, NOT NULL, CHECK, and FOREIGN KEY.
+2. Insert valid departments (1, 2) and valid students (101, 102) -> succeeds!
+3. Run Student 103 (Age = 15) -> EXPECT ERROR (CHECK constraint violated!).
+4. Run Student 104 (DeptID = 5) -> EXPECT ERROR (Foreign Key parent key not found!).
+5. Optionally test DELETE FROM DEPARTMENT WHERE DeptID = 2; -> Ravi is deleted automatically!
+
+WATCH OUT / CLASSIC TRAPS (FIXED FROM PDF!):
+- PDF wrote "ON UPDATE CASCADE" — Oracle throws ORA-00907 (missing right parenthesis) because
+  Oracle does NOT support ON UPDATE CASCADE! Only MySQL/SQL Server/PostgreSQL support it.
+- PDF also had a duplicate INSERT line for Student 104 (removed here).
+- Older MySQL (< 8.0.16) parses CHECK constraints but silently ignores them — use Oracle or MySQL 8.0.16+.
+
+KEY CONCEPTS & LIKELY VIVA QUESTIONS:
+Q: Name the 5 integrity constraints used here.
+A: PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL, and CHECK.
+
+Q: PRIMARY KEY vs UNIQUE?
+A: Both forbid duplicate values. A table can have only ONE Primary Key (and it cannot be NULL),
+   but can have multiple UNIQUE columns (which allow NULL values).
+
+Q: What does ON DELETE CASCADE do?
+A: Deleting a parent row (DEPARTMENT) automatically deletes all matching child rows (STUDENT)
+   so no orphan records remain.
+
+Q: What is Domain Integrity vs Referential Integrity vs Entity Integrity?
+A: Entity Integrity      -> Primary Key must be unique & NOT NULL.
+   Referential Integrity -> Foreign Key must match an existing parent Primary Key (or be NULL).
+   Domain Integrity      -> Values must follow column rules (type, NOT NULL, CHECK Age >= 18).
+
+================================================================
+COPY-PASTE SQL SOURCE CODE (program3.sql)
+================================================================
+
+-- EX NO 3: RELATIONAL MODEL AND INTEGRITY CONSTRAINTS
+-- Note: PDF had "ON UPDATE CASCADE" — Oracle SQL does NOT support ON UPDATE CASCADE
+--       (MySQL DOES support it!). Oracle version is shown below.
+
+CREATE TABLE DEPARTMENT (
+    DeptID   INT PRIMARY KEY,
+    DeptName VARCHAR(50) UNIQUE NOT NULL
+);
+
+CREATE TABLE STUDENT (
+    StudentID   INT PRIMARY KEY,
+    StudentName VARCHAR(50) NOT NULL,
+    Age         INT CHECK (Age >= 18),
+    DeptID      INT,
+    CONSTRAINT fk_dept FOREIGN KEY (DeptID)
+        REFERENCES DEPARTMENT(DeptID)
+        ON DELETE CASCADE
+        -- Add "ON UPDATE CASCADE" below ONLY if running in MySQL!
+);
+
+-- Valid inserts
+INSERT INTO DEPARTMENT VALUES (1, 'Computer Science');
+INSERT INTO DEPARTMENT VALUES (2, 'Information Technology');
+
+INSERT INTO STUDENT VALUES (101, 'Anita', 20, 1);
+INSERT INTO STUDENT VALUES (102, 'Ravi',  22, 2);
+
+-- Invalid insert 1: EXPECTED ERROR (violates CHECK constraint: Age >= 18)
+INSERT INTO STUDENT VALUES (103, 'Kumar', 15, 1);
+
+-- Invalid insert 2: EXPECTED ERROR (violates FOREIGN KEY: DeptID 5 does not exist)
+INSERT INTO STUDENT VALUES (104, 'Meena', 21, 5);
+
+SELECT * FROM DEPARTMENT;
+SELECT * FROM STUDENT;
+
+-- Optional: test ON DELETE CASCADE (deletes Dept 2 AND automatically deletes Ravi!)
+-- DELETE FROM DEPARTMENT WHERE DeptID = 2;
+-- SELECT * FROM STUDENT;

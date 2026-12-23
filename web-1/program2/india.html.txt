@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>India</title>
+</head>
+<body>
+    <h1>India</h1>
+    <p>India is a country in South Asia. It is known for its diverse culture, languages, traditions, historical monuments and geographical features.</p>
+    <h2>Important Information</h2>
+    <ul>
+        <li>Capital: New Delhi</li>
+        <li>Currency: Indian Rupee</li>
+        <li>Continent: Asia</li>
+    </ul>
+    <a href="world.html">&larr; Back to World</a>
+</body>
+</html>

@@ -1,0 +1,102 @@
+================================================================
+Program 11: Object Database Systems (ORDBMS)
+================================================================
+DATABASE    : Oracle ONLY (SQL*Plus / SQL Developer / Oracle Live SQL)!
+              MySQL does NOT support Object-Relational CREATE TYPE AS OBJECT.
+EXTRA SETUP : None.
+
+STEP-BY-STEP:
+1. Run each CREATE TYPE / CREATE TYPE BODY block WITH the trailing slash "/" on its own line!
+   Order: ADDRESS_TYPE -> PROPERTY_TYPE -> TYPE BODY PROPERTY_TYPE -> RESIDENTIAL_PROPERTY.
+2. Create object table PROPERTY_TABLE OF PROPERTY_TYPE.
+3. Insert Suresh's record using nested constructors: PROPERTY_TYPE(..., ADDRESS_TYPE(...), ...).
+4. Run the SELECT query using table alias "p":
+   Expected output: Suresh | Chennai | 6250 (because 7500000 / 1200 = 6250).
+
+WATCH OUT / CLASSIC TRAPS:
+- ALWAYS put "/" on a new line after each CREATE TYPE / CREATE TYPE BODY in Oracle!
+- You MUST include a table alias ("FROM PROPERTY_TABLE p") when calling member functions or
+  accessing nested object attributes like p.Address.City and p.price_per_sqft().
+- Without "NOT FINAL", creating the subtype RESIDENTIAL_PROPERTY UNDER PROPERTY_TYPE fails!
+
+KEY CONCEPTS & LIKELY VIVA QUESTIONS:
+Q: RDBMS vs OODBMS vs ORDBMS?
+A: RDBMS  -> flat tables & primitive types (MySQL, classic Oracle).
+   OODBMS -> stores objects directly with OOP features (db4o, ObjectDB).
+   ORDBMS -> hybrid: relational tables extended with object types, methods & inheritance (Oracle here!).
+
+Q: What does NOT FINAL mean?
+A: Allows other types (subtypes) to inherit from this object type using UNDER (opposite of FINAL).
+
+Q: What is an OID (Object Identifier)?
+A: A unique system-generated identity assigned to each object inside an object table.
+
+Q: What is encapsulation here?
+A: Bundling data (Area, Price) and behavior (price_per_sqft()) together inside PROPERTY_TYPE.
+
+Q: Why is ADDRESS_TYPE a nested object instead of separate columns?
+A: Models complex real-world structured attributes cleanly and makes ADDRESS_TYPE reusable across tables.
+
+================================================================
+COPY-PASTE SQL SOURCE CODE (program11.sql)
+================================================================
+
+-- EX NO 11: OBJECT DATABASE SYSTEMS (ORACLE ORDBMS)
+-- Target: Oracle SQL*Plus / SQL Developer / Oracle Live SQL
+-- Note: MySQL does NOT support CREATE TYPE AS OBJECT! Must run on Oracle.
+
+-- 1. Structured object type for Address
+CREATE TYPE ADDRESS_TYPE AS OBJECT (
+    Street  VARCHAR(50),
+    City    VARCHAR(30),
+    Pincode VARCHAR(10)
+);
+/
+
+-- 2. Base object type with Member Function (NOT FINAL allows inheritance!)
+CREATE TYPE PROPERTY_TYPE AS OBJECT (
+    PropertyID INT,
+    OwnerName  VARCHAR(50),
+    Address    ADDRESS_TYPE,
+    Area       INT,
+    Price      DECIMAL(12,2),
+    MEMBER FUNCTION price_per_sqft RETURN DECIMAL
+) NOT FINAL;
+/
+
+-- 3. Implementation body of the member function
+CREATE TYPE BODY PROPERTY_TYPE AS
+    MEMBER FUNCTION price_per_sqft RETURN DECIMAL IS
+    BEGIN
+        RETURN Price / Area;
+    END;
+END;
+/
+
+-- 4. Subtype inheriting from PROPERTY_TYPE
+CREATE TYPE RESIDENTIAL_PROPERTY UNDER PROPERTY_TYPE (
+    Bedrooms INT
+);
+/
+
+-- 5. Object Table storing PROPERTY_TYPE instances
+CREATE TABLE PROPERTY_TABLE OF PROPERTY_TYPE (
+    PRIMARY KEY (PropertyID)
+);
+
+-- 6. Insert object instance using constructors
+INSERT INTO PROPERTY_TABLE VALUES (
+    PROPERTY_TYPE(
+        1,
+        'Suresh',
+        ADDRESS_TYPE('MG Road', 'Chennai', '600001'),
+        1200,
+        7500000
+    )
+);
+COMMIT;
+
+-- 7. Query nested object attribute & invoke member function (must use table alias "p"!)
+SELECT p.OwnerName, p.Address.City, p.price_per_sqft() AS PricePerSqFt
+FROM PROPERTY_TABLE p;
+-- Expected: Suresh | Chennai | 6250

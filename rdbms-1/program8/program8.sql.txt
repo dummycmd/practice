@@ -1,0 +1,60 @@
+-- EX NO 8: SCHEMA REFINEMENT AND NORMAL FORMS
+-- Target: Oracle SQL (MySQL: replace NUMBER(8,2) -> DECIMAL(8,2)).
+
+-- Unnormalized / 1NF table (contains redundancy & partial dependencies!)
+CREATE TABLE ORDER_DETAILS (
+    OrderID      INT,
+    CustomerName VARCHAR(50),
+    CustomerCity VARCHAR(50),
+    ProductID    INT,
+    ProductName  VARCHAR(50),
+    Price        NUMBER(8,2),
+    Quantity     INT
+);
+
+INSERT INTO ORDER_DETAILS VALUES (1, 'Arjun', 'Chennai', 101, 'Laptop', 55000, 2);
+INSERT INTO ORDER_DETAILS VALUES (1, 'Arjun', 'Chennai', 102, 'Mouse',    500, 1);
+COMMIT;
+
+-- Observe repeated customer data (Arjun, Chennai) on every row!
+SELECT * FROM ORDER_DETAILS;
+
+-- Decomposed 2NF / 3NF tables
+CREATE TABLE CUSTOMER (
+    OrderID      INT PRIMARY KEY,
+    CustomerName VARCHAR(50),
+    CustomerCity VARCHAR(50)
+);
+
+CREATE TABLE PRODUCT (
+    ProductID   INT PRIMARY KEY,
+    ProductName VARCHAR(50),
+    Price       NUMBER(8,2)
+);
+
+CREATE TABLE ORDER_ITEM (
+    OrderID   INT,
+    ProductID INT,
+    Quantity  INT,
+    PRIMARY KEY (OrderID, ProductID),
+    CONSTRAINT fk_order   FOREIGN KEY (OrderID)   REFERENCES CUSTOMER(OrderID),
+    CONSTRAINT fk_product FOREIGN KEY (ProductID) REFERENCES PRODUCT(ProductID)
+);
+
+INSERT INTO CUSTOMER VALUES (1, 'Arjun', 'Chennai');
+INSERT INTO PRODUCT  VALUES (101, 'Laptop', 55000);
+INSERT INTO PRODUCT  VALUES (102, 'Mouse',    500);
+INSERT INTO ORDER_ITEM VALUES (1, 101, 2);
+INSERT INTO ORDER_ITEM VALUES (1, 102, 1);
+COMMIT;
+
+SELECT * FROM CUSTOMER;
+SELECT * FROM PRODUCT;
+SELECT * FROM ORDER_ITEM;
+
+-- Verify LOSSLESS JOIN (must recreate exact original ORDER_DETAILS rows!)
+SELECT c.OrderID, c.CustomerName, c.CustomerCity,
+       p.ProductID, p.ProductName, p.Price, o.Quantity
+FROM CUSTOMER c
+JOIN ORDER_ITEM o ON c.OrderID = o.OrderID
+JOIN PRODUCT p    ON o.ProductID = p.ProductID;

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Japan</title>
+</head>
+<body>
+    <h1>Japan</h1>
+    <p>Japan is an island country in East Asia. It is famous for technology, automobiles, traditional culture and natural beauty.</p>
+    <h2>Important Information</h2>
+    <ul>
+        <li>Capital: Tokyo</li>
+        <li>Currency: Japanese Yen</li>
+        <li>Continent: Asia</li>
+    </ul>
+    <a href="world.html">&larr; Back to World</a>
+</body>
+</html>

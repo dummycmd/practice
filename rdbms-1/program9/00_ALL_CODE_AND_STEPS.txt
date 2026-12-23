@@ -1,0 +1,103 @@
+================================================================
+Program 9: Database Security and Concurrency Control
+================================================================
+DATABASE    : Oracle SQL (run as DBA / SYSTEM for CREATE USER & GRANT!).
+EXTRA SETUP : On Oracle 12c/19c/21c, run:  ALTER SESSION SET "_ORACLE_SCRIPT"=true;
+              before CREATE USER (otherwise ORA-65096: invalid common user or role name!).
+
+STEP-BY-STEP:
+1. Create EMPLOYEE table and insert Ravi (50000) & Meena (70000) -> COMMIT.
+2. Create users manager and clerk (note the _ORACLE_SCRIPT note above!).
+3. Test DAC: GRANT privileges to manager & clerk, then REVOKE UPDATE from clerk.
+4. Test MAC concept: create view EMP_PUBLIC without Salary column, grant SELECT to clerk.
+5. Run UPDATE (2PL demo) -> COMMIT.
+6. Run LOCK TABLE in SHARE MODE, then EXCLUSIVE MODE -> COMMIT.
+7. Run SELECT ... FOR UPDATE on EmpID=1 (acquires row-level lock), UPDATE, COMMIT (releases lock!).
+
+WATCH OUT / CLASSIC TRAPS (FIXED FROM PDF!):
+- PDF wrote "BEGIN TRANSACTION;" — Oracle does NOT use BEGIN TRANSACTION! (SQL Server uses it;
+  MySQL uses START TRANSACTION; Oracle starts transactions implicitly on first DML.)
+- In PDF, "REVOKE UPDATE ON EMPLOYEE FROM clerk;" fails unless UPDATE was granted to clerk first!
+- If Oracle Live SQL / restricted account refuses CREATE USER, explain DAC/MAC conceptually
+  and run the View + Locking queries cleanly.
+
+KEY CONCEPTS & LIKELY VIVA QUESTIONS:
+Q: DAC vs MAC?
+A: DAC (Discretionary Access Control): object owner/DBA grants & revokes privileges (GRANT/REVOKE).
+   MAC (Mandatory Access Control): system-enforced security labels/classifications (e.g., Top Secret,
+   Public) — simulated here with EMP_PUBLIC view hiding Salary from clerk.
+
+Q: What is Two-Phase Locking (2PL)?
+A: Every transaction has 2 phases:
+   1) Growing phase   -> acquire locks, release NONE.
+   2) Shrinking phase -> release locks, acquire NONE.
+   Guarantees conflict serializability!
+
+Q: What does SELECT ... FOR UPDATE do?
+A: Places a ROW-LEVEL exclusive lock on the selected row(s) until COMMIT/ROLLBACK so other
+   transactions cannot modify that exact row concurrently.
+
+Q: What is Lock Conversion (Escalation/Upgrade)?
+A: Upgrading a SHARE lock (read-only) to an EXCLUSIVE lock (read-write) when a transaction decides
+   to modify data it previously only read.
+
+Q: Non-locking concurrency control methods?
+A: Timestamp Ordering (orders transactions by start timestamp) and Optimistic Concurrency Control
+   (execute freely, validate for conflicts right before COMMIT).
+
+================================================================
+COPY-PASTE SQL SOURCE CODE (program9.sql)
+================================================================
+
+-- EX NO 9: DATABASE SECURITY AND CONCURRENCY CONTROL
+-- Part A: Oracle SQL (DBA privileges needed for CREATE USER / GRANT).
+-- NOTE: In Oracle 12c+/19c/21c CDB root, run first:
+--       ALTER SESSION SET "_ORACLE_SCRIPT"=true;
+
+-- 1. Create Table
+CREATE TABLE EMPLOYEE (
+    EmpID      INT PRIMARY KEY,
+    EmpName    VARCHAR(50),
+    Department VARCHAR(30),
+    Salary     DECIMAL(10,2)
+);
+
+INSERT INTO EMPLOYEE VALUES (1, 'Ravi',  'HR', 50000);
+INSERT INTO EMPLOYEE VALUES (2, 'Meena', 'IT', 70000);
+COMMIT;
+
+-- 2. Create Users (requires DBA role / _ORACLE_SCRIPT=true in Oracle CDB)
+CREATE USER manager IDENTIFIED BY manager123;
+CREATE USER clerk   IDENTIFIED BY clerk123;
+
+-- 3. Discretionary Access Control (DAC)
+GRANT SELECT, INSERT, UPDATE ON EMPLOYEE TO manager;
+GRANT SELECT ON EMPLOYEE TO clerk;
+GRANT UPDATE ON EMPLOYEE TO clerk;      -- grant briefly so REVOKE succeeds cleanly
+REVOKE UPDATE ON EMPLOYEE FROM clerk;
+
+-- 4. Mandatory Access Control (Conceptual demo via View hiding Salary)
+CREATE VIEW EMP_PUBLIC AS
+SELECT EmpID, EmpName, Department
+FROM EMPLOYEE;
+
+GRANT SELECT ON EMP_PUBLIC TO clerk;
+
+-- 5. Concurrency Control: Two-Phase Locking (2PL)
+-- NOTE: Oracle starts a transaction implicitly (no "BEGIN TRANSACTION;" keyword!).
+--       In MySQL/SQL Server, uncomment "START TRANSACTION;" / "BEGIN TRANSACTION;".
+-- START TRANSACTION;
+UPDATE EMPLOYEE SET Salary = Salary + 5000 WHERE EmpID = 1;
+COMMIT;
+
+-- 6. Lock Conversion (Share -> Exclusive)
+LOCK TABLE EMPLOYEE IN SHARE MODE;
+LOCK TABLE EMPLOYEE IN EXCLUSIVE MODE;
+COMMIT;
+
+-- 7. Row-Level Locking (SELECT ... FOR UPDATE)
+SELECT * FROM EMPLOYEE WHERE EmpID = 1 FOR UPDATE;
+UPDATE EMPLOYEE SET Salary = Salary + 1000 WHERE EmpID = 1;
+COMMIT;
+
+SELECT * FROM EMPLOYEE;

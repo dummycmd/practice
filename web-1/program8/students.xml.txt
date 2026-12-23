@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="students.xsl"?>
+<students>
+    <student id="S101">
+        <personalDetails>
+            <name>Ravi Kumar</name>
+            <dateOfBirth>15-06-2004</dateOfBirth>
+            <gender>Male</gender>
+            <email>ravi@example.com</email>
+            <phone>9876543210</phone>
+            <address>
+                <doorNo>12</doorNo>
+                <street>College Road</street>
+                <city>Chennai</city>
+                <state>Tamil Nadu</state>
+                <pincode>600001</pincode>
+            </address>
+        </personalDetails>
+        <academicDetails>
+            <course>B.Sc Computer Science</course>
+            <year>Third Year</year>
+            <registerNumber>CS2024001</registerNumber>
+            <cgpa>8.6</cgpa>
+        </academicDetails>
+        <skills>
+            <skill>Python</skill>
+            <skill>HTML</skill>
+            <skill>JavaScript</skill>
+        </skills>
+    </student>
+    <student id="S102">
+        <personalDetails>
+            <name>Meena Priya</name>
+            <dateOfBirth>22-08-2005</dateOfBirth>
+            <gender>Female</gender>
+            <email>meena@example.com</email>
+            <phone>9876543211</phone>
+            <address>
+                <doorNo>24</doorNo>
+                <street>Anna Nagar</street>
+                <city>Coimbatore</city>
+                <state>Tamil Nadu</state>
+                <pincode>641001</pincode>
+            </address>
+        </personalDetails>
+        <academicDetails>
+            <course>B.Sc Information Technology</course>
+            <year>Second Year</year>
+            <registerNumber>IT2024002</registerNumber>
+            <cgpa>9.1</cgpa>
+        </academicDetails>
+        <skills>
+            <skill>Java</skill>
+            <skill>XML</skill>
+            <skill>SQL</skill>
+        </skills>
+    </student>
+</students>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>United Kingdom</title>
+</head>
+<body>
+    <h1>United Kingdom</h1>
+    <p>The United Kingdom is an island country in northwestern Europe. It consists of England, Scotland, Wales and Northern Ireland.</p>
+    <h2>Important Information</h2>
+    <ul>
+        <li>Capital: London</li>
+        <li>Currency: Pound Sterling</li>
+        <li>Continent: Europe</li>
+    </ul>
+    <a href="world.html">&larr; Back to World</a>
+</body>
+</html>

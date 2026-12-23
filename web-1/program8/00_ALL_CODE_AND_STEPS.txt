@@ -1,0 +1,201 @@
+================================================================
+Program 8: Student Personal Details Using XML
+================================================================
+SOFTWARE    : Notepad + Modern Browser + Local HTTP Server (start_server.ps1 or Python http.server)
+EXTRA SETUP : *** IMPORTANT: Chrome/Edge block local file:// XSL files due to CORS security! ***
+              Serve over http://localhost:8000/ to see the live XML -> HTML cards.
+
+================================================================
+STEP-BY-STEP IN NOTEPAD
+================================================================
+1. Create a folder named: program8
+2. Open Notepad and save BOTH files inside program8\ (Save as type: All Files (*.*)):
+   - students.xsl   (stylesheet converting nested student XML into styled HTML cards)
+   - students.xml   (nested XML data linking students.xsl via <?xml-stylesheet ...?>)
+3. Start a local HTTP server from the parent folder (web\ or web-1\):
+   - Option A (PowerShell script provided):
+       powershell -ExecutionPolicy Bypass -File D:\practicals-2\web\start_server.ps1
+   - Option B (Python, if installed on a lab PC):
+       python -m http.server 8000
+   - Open in browser:  http://localhost:8000/program8/students.xml
+   (Or double-click output_transformed.html inside D:\practicals-2\web\program8\ for preview.)
+4. Verify:
+   - Two styled bordered cards render:
+     * Ravi Kumar (ID: S101) â€” Personal Details, Academic Details, Skills bullet list
+     * Meena Priya (ID: S102) â€” Personal Details, Academic Details, Skills bullet list
+   - Addresses show full doorNo + street + city + state - pincode.
+
+WATCH OUT / CLASSIC TRAPS (3 BUGS FIXED FROM PRINTED PDF!):
+- PDF mistakenly titled the XSL code "students.xml" â€” save the stylesheet as students.xsl!
+- students.xml MUST have line 2:  <?xml-stylesheet type="text/xsl" href="students.xsl"?>
+- students.xsl references <doorNo> and <street> inside <address> â€” make sure both tags exist in students.xml!
+- Remember to use http://localhost:8000/ (not file://) in Chrome/Edge to avoid CORS blocking XSL.
+
+================================================================
+KEY CONCEPTS & LIKELY VIVA QUESTIONS
+================================================================
+Q: How do you access deeply nested XML tags in XSLT?
+A: Using XPath forward-slash paths, e.g., personalDetails/address/city or academicDetails/cgpa.
+
+Q: What does select="." mean inside <xsl:for-each select="skills/skill">?
+A: The dot (.) represents the CURRENT node itself â€” here it prints the text inside each <skill> tag.
+
+Q: How is Program 8 different from Program 7?
+A: Program 7 uses flat customer XML + DTD validation + a plain HTML table.
+   Program 8 uses deeply nested student XML + nested <xsl:for-each> loops + CSS-styled card layout.
+
+Q: What does <xsl:template match="/"> mean?
+A: Matches the root node of the XML document â€” the starting point where transformation begins.
+
+Q: Can XML store repeating elements like multiple <skill> tags?
+A: Yes! <skills> contains multiple <skill> children, and the inner <xsl:for-each select="skills/skill">
+   loops over all of them to build an HTML <ul> list.
+
+Q: What is XPath?
+A: A query language used by XSLT to navigate elements and attributes inside an XML document
+   (e.g., students/student, @id, personalDetails/address/street).
+
+================================================================
+COPY-PASTE SOURCE CODE
+================================================================
+
+----------------------------------------------------------------
+FILE: students.xml
+----------------------------------------------------------------
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="students.xsl"?>
+<students>
+    <student id="S101">
+        <personalDetails>
+            <name>Ravi Kumar</name>
+            <dateOfBirth>15-06-2004</dateOfBirth>
+            <gender>Male</gender>
+            <email>ravi@example.com</email>
+            <phone>9876543210</phone>
+            <address>
+                <doorNo>12</doorNo>
+                <street>College Road</street>
+                <city>Chennai</city>
+                <state>Tamil Nadu</state>
+                <pincode>600001</pincode>
+            </address>
+        </personalDetails>
+        <academicDetails>
+            <course>B.Sc Computer Science</course>
+            <year>Third Year</year>
+            <registerNumber>CS2024001</registerNumber>
+            <cgpa>8.6</cgpa>
+        </academicDetails>
+        <skills>
+            <skill>Python</skill>
+            <skill>HTML</skill>
+            <skill>JavaScript</skill>
+        </skills>
+    </student>
+    <student id="S102">
+        <personalDetails>
+            <name>Meena Priya</name>
+            <dateOfBirth>22-08-2005</dateOfBirth>
+            <gender>Female</gender>
+            <email>meena@example.com</email>
+            <phone>9876543211</phone>
+            <address>
+                <doorNo>24</doorNo>
+                <street>Anna Nagar</street>
+                <city>Coimbatore</city>
+                <state>Tamil Nadu</state>
+                <pincode>641001</pincode>
+            </address>
+        </personalDetails>
+        <academicDetails>
+            <course>B.Sc Information Technology</course>
+            <year>Second Year</year>
+            <registerNumber>IT2024002</registerNumber>
+            <cgpa>9.1</cgpa>
+        </academicDetails>
+        <skills>
+            <skill>Java</skill>
+            <skill>XML</skill>
+            <skill>SQL</skill>
+        </skills>
+    </student>
+</students>
+
+
+----------------------------------------------------------------
+FILE: students.xsl
+----------------------------------------------------------------
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    <xsl:template match="/">
+        <html>
+            <head>
+                <title>Student Records</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 30px; }
+                    .card { border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+                    h2 { color: #2c3e50; }
+                    table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+                    td, th { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }
+                    th { background: #f4f4f4; }
+                </style>
+            </head>
+            <body>
+                <h1>Student Records</h1>
+                <xsl:for-each select="students/student">
+                    <div class="card">
+                        <h2><xsl:value-of select="personalDetails/name"/> (ID: <xsl:value-of select="@id"/>)</h2>
+                        <h3>Personal Details</h3>
+                        <table>
+                            <tr><th>Date of Birth</th><td><xsl:value-of select="personalDetails/dateOfBirth"/></td></tr>
+                            <tr><th>Gender</th><td><xsl:value-of select="personalDetails/gender"/></td></tr>
+                            <tr><th>Email</th><td><xsl:value-of select="personalDetails/email"/></td></tr>
+                            <tr><th>Phone</th><td><xsl:value-of select="personalDetails/phone"/></td></tr>
+                            <tr>
+                                <th>Address</th>
+                                <td>
+                                    <xsl:value-of select="personalDetails/address/doorNo"/>,
+                                    <xsl:value-of select="personalDetails/address/street"/>,
+                                    <xsl:value-of select="personalDetails/address/city"/>,
+                                    <xsl:value-of select="personalDetails/address/state"/> -
+                                    <xsl:value-of select="personalDetails/address/pincode"/>
+                                </td>
+                            </tr>
+                        </table>
+                        <h3>Academic Details</h3>
+                        <table>
+                            <tr><th>Course</th><td><xsl:value-of select="academicDetails/course"/></td></tr>
+                            <tr><th>Year</th><td><xsl:value-of select="academicDetails/year"/></td></tr>
+                            <tr><th>Register Number</th><td><xsl:value-of select="academicDetails/registerNumber"/></td></tr>
+                            <tr><th>CGPA</th><td><xsl:value-of select="academicDetails/cgpa"/></td></tr>
+                        </table>
+                        <h3>Skills</h3>
+                        <ul>
+                            <xsl:for-each select="skills/skill">
+                                <li><xsl:value-of select="."/></li>
+                            </xsl:for-each>
+                        </ul>
+                    </div>
+                </xsl:for-each>
+            </body>
+        </html>
+    </xsl:template>
+</xsl:stylesheet>
+
+
+
+
+----------------------------------------------------------------
+QUICK COMMANDS (NO ADMIN, NO INTERNET!) - PROGRAM 8
+----------------------------------------------------------------
+1) Convert XML + XSL -> output.html (WORKS IN CHROME 2026! No server, no Python!):
+   $x = New-Object System.Xml.Xsl.XslCompiledTransform; $x.Load("$PWD\students.xsl"); $s = New-Object System.Xml.XmlReaderSettings; $s.DtdProcessing = 'Ignore'; $r = [System.Xml.XmlReader]::Create("$PWD\students.xml", $s); $w = [System.Xml.XmlWriter]::Create("$PWD\output.html", $x.OutputSettings); $x.Transform($r, $w); $r.Close(); $w.Close(); Start-Process "$PWD\output.html"
+
+2) Python Local Server (NO admin, NO internet):
+   python -m http.server 8000
+   Link (if inside program8\): http://localhost:8000/students.xml
+   Link (if inside web-1\):    http://localhost:8000/program8/students.xml
+
+3) IIS Express Server (PowerShell, NO admin):
+   & "C:\Program Files\IIS Express\iisexpress.exe" /path:"$PWD" /port:8000
+   Link: http://localhost:8000/students.xml

@@ -1,0 +1,52 @@
+-- EX NO 9: DATABASE SECURITY AND CONCURRENCY CONTROL
+-- Part A: Oracle SQL (DBA privileges needed for CREATE USER / GRANT).
+-- NOTE: In Oracle 12c+/19c/21c CDB root, run first:
+--       ALTER SESSION SET "_ORACLE_SCRIPT"=true;
+
+-- 1. Create Table
+CREATE TABLE EMPLOYEE (
+    EmpID      INT PRIMARY KEY,
+    EmpName    VARCHAR(50),
+    Department VARCHAR(30),
+    Salary     DECIMAL(10,2)
+);
+
+INSERT INTO EMPLOYEE VALUES (1, 'Ravi',  'HR', 50000);
+INSERT INTO EMPLOYEE VALUES (2, 'Meena', 'IT', 70000);
+COMMIT;
+
+-- 2. Create Users (requires DBA role / _ORACLE_SCRIPT=true in Oracle CDB)
+CREATE USER manager IDENTIFIED BY manager123;
+CREATE USER clerk   IDENTIFIED BY clerk123;
+
+-- 3. Discretionary Access Control (DAC)
+GRANT SELECT, INSERT, UPDATE ON EMPLOYEE TO manager;
+GRANT SELECT ON EMPLOYEE TO clerk;
+GRANT UPDATE ON EMPLOYEE TO clerk;      -- grant briefly so REVOKE succeeds cleanly
+REVOKE UPDATE ON EMPLOYEE FROM clerk;
+
+-- 4. Mandatory Access Control (Conceptual demo via View hiding Salary)
+CREATE VIEW EMP_PUBLIC AS
+SELECT EmpID, EmpName, Department
+FROM EMPLOYEE;
+
+GRANT SELECT ON EMP_PUBLIC TO clerk;
+
+-- 5. Concurrency Control: Two-Phase Locking (2PL)
+-- NOTE: Oracle starts a transaction implicitly (no "BEGIN TRANSACTION;" keyword!).
+--       In MySQL/SQL Server, uncomment "START TRANSACTION;" / "BEGIN TRANSACTION;".
+-- START TRANSACTION;
+UPDATE EMPLOYEE SET Salary = Salary + 5000 WHERE EmpID = 1;
+COMMIT;
+
+-- 6. Lock Conversion (Share -> Exclusive)
+LOCK TABLE EMPLOYEE IN SHARE MODE;
+LOCK TABLE EMPLOYEE IN EXCLUSIVE MODE;
+COMMIT;
+
+-- 7. Row-Level Locking (SELECT ... FOR UPDATE)
+SELECT * FROM EMPLOYEE WHERE EmpID = 1 FOR UPDATE;
+UPDATE EMPLOYEE SET Salary = Salary + 1000 WHERE EmpID = 1;
+COMMIT;
+
+SELECT * FROM EMPLOYEE;

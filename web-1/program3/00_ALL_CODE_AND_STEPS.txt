@@ -1,0 +1,162 @@
+================================================================
+Program 3: Lists and Table Format Data
+================================================================
+SOFTWARE    : Notepad + Any Browser
+EXTRA SETUP : None.
+HOW TO RUN  : Save as index.html (All Files) -> Double-click to open in browser.
+
+================================================================
+STEP-BY-STEP IN NOTEPAD
+================================================================
+1. Create a folder named: program3
+2. Open Notepad -> paste index.html code below.
+3. File -> Save As: index.html (Save as type: All Files (*.*)) inside program3\
+4. Double-click index.html in Chrome/Edge.
+5. Verify all 5 sections render cleanly:
+   - 1. Unordered List (<ul>)      : Programming Languages
+   - 2. Ordered List (<ol>)        : Website Development Steps
+   - 3. Nested List (<ul> in <ul>) : Departments (Engineering & Science)
+   - 4. Student Mark List Table    : <caption>, <th>, <td>
+   - 5. Course Details Table
+
+WATCH OUT / CLASSIC TRAPS:
+- In nested lists, the inner <ul> MUST go INSIDE the parent <li> ... </li> tag,
+  NOT after the closing </li>!
+- Always close every <tr>, <th>, <td>, and <table> tag properly.
+
+================================================================
+KEY CONCEPTS & LIKELY VIVA QUESTIONS
+================================================================
+Q: What are the 3 types of lists in HTML?
+A: Unordered list (<ul>), Ordered list (<ol>), and Description/Definition list (<dl> with <dt> and <dd>).
+
+Q: What is a nested list?
+A: A list placed inside a list item (<li>) of another list — used here to group Engineering and Science departments.
+
+Q: What does <caption> do in an HTML table?
+A: Displays a descriptive title directly attached to the table (here: "Semester Examination Results").
+
+Q: Difference between cellpadding and cellspacing?
+A: cellpadding is space INSIDE each cell (between border and text).
+   cellspacing is space BETWEEN adjacent cells.
+
+Q: What are rowspan and colspan?
+A: colspan merges cells horizontally across columns; rowspan merges cells vertically across rows.
+
+Q: How do you change bullet style or numbering style?
+A: In CSS with list-style-type (circle, square, upper-roman, lower-alpha) or HTML <ol type="A">.
+
+================================================================
+COPY-PASTE SOURCE CODE
+================================================================
+
+----------------------------------------------------------------
+FILE: index.html
+----------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lists and Tables</title>
+</head>
+<body>
+    <header>
+        <center>
+            <h1>Student Information</h1>
+        </center>
+    </header>
+    <hr>
+    <h2>1. Programming Languages</h2>
+    <ul>
+        <li>Python</li>
+        <li>Java</li>
+        <li>C</li>
+        <li>C++</li>
+        <li>JavaScript</li>
+    </ul>
+    <h2>2. Website Development Steps</h2>
+    <ol>
+        <li>Analyze requirements</li>
+        <li>Design webpage</li>
+        <li>Create HTML</li>
+        <li>Add CSS</li>
+        <li>Add JavaScript</li>
+        <li>Test website</li>
+        <li>Deploy website</li>
+    </ol>
+    <h2>3. Departments</h2>
+    <ul>
+        <li>Engineering
+            <ul>
+                <li>Computer Science</li>
+                <li>Information Technology</li>
+                <li>Electronics</li>
+                <li>Mechanical</li>
+            </ul>
+        </li>
+        <li>Science
+            <ul>
+                <li>Physics</li>
+                <li>Chemistry</li>
+                <li>Mathematics</li>
+            </ul>
+        </li>
+    </ul>
+    <h2>4. Student Mark List</h2>
+    <table border="1" cellpadding="10">
+        <caption><b>Semester Examination Results</b></caption>
+        <tr>
+            <th>Register No</th>
+            <th>Name</th>
+            <th>Python</th>
+            <th>Java</th>
+            <th>Web Technology</th>
+            <th>Total</th>
+        </tr>
+        <tr>
+            <td>101</td>
+            <td>Anitha</td>
+            <td>85</td>
+            <td>78</td>
+            <td>90</td>
+            <td>253</td>
+        </tr>
+        <tr>
+            <td>102</td>
+            <td>Priya</td>
+            <td>90</td>
+            <td>88</td>
+            <td>92</td>
+            <td>270</td>
+        </tr>
+        <tr>
+            <td>103</td>
+            <td>Kavya</td>
+            <td>76</td>
+            <td>81</td>
+            <td>85</td>
+            <td>242</td>
+        </tr>
+    </table>
+    <h2>5. Course Details</h2>
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Course</th>
+            <th>Duration</th>
+            <th>Eligibility</th>
+        </tr>
+        <tr>
+            <td>B.Sc. Computer Science</td>
+            <td>3 Years</td>
+            <td>Higher Secondary</td>
+        </tr>
+        <tr>
+            <td>M.Sc. Computer Science</td>
+            <td>2 Years</td>
+            <td>B.Sc. Degree</td>
+        </tr>
+    </table>
+</body>
+</html>
+
+

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ABC Hospital</title>
+</head>
+<frameset rows="20%,80%">
+    <frame src="header.html" name="header">
+    <frameset cols="25%,75%">
+        <frame src="menu.html" name="menu">
+        <frame src="home.html" name="display">
+    </frameset>
+    <noframes>
+        <body>
+            <p>Your browser does not support frames. Please open <a href="home.html">home.html</a> directly.</p>
+        </body>
+    </noframes>
+</frameset>
+</html>

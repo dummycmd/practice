@@ -1,0 +1,39 @@
+-- EX NO 3: RELATIONAL MODEL AND INTEGRITY CONSTRAINTS
+-- Note: PDF had "ON UPDATE CASCADE" — Oracle SQL does NOT support ON UPDATE CASCADE
+--       (MySQL DOES support it!). Oracle version is shown below.
+
+CREATE TABLE DEPARTMENT (
+    DeptID   INT PRIMARY KEY,
+    DeptName VARCHAR(50) UNIQUE NOT NULL
+);
+
+CREATE TABLE STUDENT (
+    StudentID   INT PRIMARY KEY,
+    StudentName VARCHAR(50) NOT NULL,
+    Age         INT CHECK (Age >= 18),
+    DeptID      INT,
+    CONSTRAINT fk_dept FOREIGN KEY (DeptID)
+        REFERENCES DEPARTMENT(DeptID)
+        ON DELETE CASCADE
+        -- Add "ON UPDATE CASCADE" below ONLY if running in MySQL!
+);
+
+-- Valid inserts
+INSERT INTO DEPARTMENT VALUES (1, 'Computer Science');
+INSERT INTO DEPARTMENT VALUES (2, 'Information Technology');
+
+INSERT INTO STUDENT VALUES (101, 'Anita', 20, 1);
+INSERT INTO STUDENT VALUES (102, 'Ravi',  22, 2);
+
+-- Invalid insert 1: EXPECTED ERROR (violates CHECK constraint: Age >= 18)
+INSERT INTO STUDENT VALUES (103, 'Kumar', 15, 1);
+
+-- Invalid insert 2: EXPECTED ERROR (violates FOREIGN KEY: DeptID 5 does not exist)
+INSERT INTO STUDENT VALUES (104, 'Meena', 21, 5);
+
+SELECT * FROM DEPARTMENT;
+SELECT * FROM STUDENT;
+
+-- Optional: test ON DELETE CASCADE (deletes Dept 2 AND automatically deletes Ravi!)
+-- DELETE FROM DEPARTMENT WHERE DeptID = 2;
+-- SELECT * FROM STUDENT;

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE customers SYSTEM "customers.dtd">
+<?xml-stylesheet type="text/xsl" href="customers.xsl"?>
+<customers>
+    <customer id="C101">
+        <name>Arun Kumar</name>
+        <email>arun@example.com</email>
+        <phone>9876543210</phone>
+        <city>Chennai</city>
+        <purchase>25000</purchase>
+    </customer>
+    <customer id="C102">
+        <name>Priya Devi</name>
+        <email>priya@example.com</email>
+        <phone>9876543211</phone>
+        <city>Coimbatore</city>
+        <purchase>18500</purchase>
+    </customer>
+    <customer id="C103">
+        <name>Karthik Raj</name>
+        <email>karthik@example.com</email>
+        <phone>9876543212</phone>
+        <city>Madurai</city>
+        <purchase>32000</purchase>
+    </customer>
+</customers>

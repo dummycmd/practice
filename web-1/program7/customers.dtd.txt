@@ -1,0 +1,8 @@
+<!ELEMENT customers (customer+)>
+<!ELEMENT customer (name, email, phone, city, purchase)>
+<!ATTLIST customer id ID #REQUIRED>
+<!ELEMENT name (#PCDATA)>
+<!ELEMENT email (#PCDATA)>
+<!ELEMENT phone (#PCDATA)>
+<!ELEMENT city (#PCDATA)>
+<!ELEMENT purchase (#PCDATA)>

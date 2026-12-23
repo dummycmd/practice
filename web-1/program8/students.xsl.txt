@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    <xsl:template match="/">
+        <html>
+            <head>
+                <title>Student Records</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 30px; }
+                    .card { border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+                    h2 { color: #2c3e50; }
+                    table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+                    td, th { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }
+                    th { background: #f4f4f4; }
+                </style>
+            </head>
+            <body>
+                <h1>Student Records</h1>
+                <xsl:for-each select="students/student">
+                    <div class="card">
+                        <h2><xsl:value-of select="personalDetails/name"/> (ID: <xsl:value-of select="@id"/>)</h2>
+                        <h3>Personal Details</h3>
+                        <table>
+                            <tr><th>Date of Birth</th><td><xsl:value-of select="personalDetails/dateOfBirth"/></td></tr>
+                            <tr><th>Gender</th><td><xsl:value-of select="personalDetails/gender"/></td></tr>
+                            <tr><th>Email</th><td><xsl:value-of select="personalDetails/email"/></td></tr>
+                            <tr><th>Phone</th><td><xsl:value-of select="personalDetails/phone"/></td></tr>
+                            <tr>
+                                <th>Address</th>
+                                <td>
+                                    <xsl:value-of select="personalDetails/address/doorNo"/>,
+                                    <xsl:value-of select="personalDetails/address/street"/>,
+                                    <xsl:value-of select="personalDetails/address/city"/>,
+                                    <xsl:value-of select="personalDetails/address/state"/> -
+                                    <xsl:value-of select="personalDetails/address/pincode"/>
+                                </td>
+                            </tr>
+                        </table>
+                        <h3>Academic Details</h3>
+                        <table>
+                            <tr><th>Course</th><td><xsl:value-of select="academicDetails/course"/></td></tr>
+                            <tr><th>Year</th><td><xsl:value-of select="academicDetails/year"/></td></tr>
+                            <tr><th>Register Number</th><td><xsl:value-of select="academicDetails/registerNumber"/></td></tr>
+                            <tr><th>CGPA</th><td><xsl:value-of select="academicDetails/cgpa"/></td></tr>
+                        </table>
+                        <h3>Skills</h3>
+                        <ul>
+                            <xsl:for-each select="skills/skill">
+                                <li><xsl:value-of select="."/></li>
+                            </xsl:for-each>
+                        </ul>
+                    </div>
+                </xsl:for-each>
+            </body>
+        </html>
+    </xsl:template>
+</xsl:stylesheet>

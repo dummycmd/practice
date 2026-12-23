@@ -1,0 +1,91 @@
+-- EX NO 5: ONLINE FOOD DELIVERY DATABASE
+-- Fixed date literals with DATE 'YYYY-MM-DD' so it runs in BOTH Oracle and MySQL!
+
+CREATE TABLE RESTAURANT (
+    RestID   INT PRIMARY KEY,
+    RestName VARCHAR(50) NOT NULL,
+    Location VARCHAR(50)
+);
+
+CREATE TABLE FOOD_ITEM (
+    FoodID   INT PRIMARY KEY,
+    FoodName VARCHAR(50) NOT NULL,
+    Price    DECIMAL(6,2) CHECK (Price > 0),
+    RestID   INT,
+    CONSTRAINT fk_rest FOREIGN KEY (RestID)
+        REFERENCES RESTAURANT(RestID)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE CUSTOMER (
+    CustID   INT PRIMARY KEY,
+    CustName VARCHAR(50) NOT NULL,
+    Phone    VARCHAR(15) UNIQUE
+);
+
+CREATE TABLE ORDERS (
+    OrderID   INT PRIMARY KEY,
+    CustID    INT,
+    FoodID    INT,
+    OrderDate DATE,
+    CONSTRAINT fk_cust FOREIGN KEY (CustID) REFERENCES CUSTOMER(CustID),
+    CONSTRAINT fk_food FOREIGN KEY (FoodID) REFERENCES FOOD_ITEM(FoodID)
+);
+
+-- Insert Sample Data
+INSERT INTO RESTAURANT VALUES (1, 'Spice Hub', 'Chennai');
+INSERT INTO RESTAURANT VALUES (2, 'Food Junction', 'Coimbatore');
+
+INSERT INTO FOOD_ITEM VALUES (101, 'Veg Biryani', 180.00, 1);
+INSERT INTO FOOD_ITEM VALUES (102, 'Paneer Pizza', 250.00, 2);
+
+INSERT INTO CUSTOMER VALUES (201, 'Meera', '9876543210');
+INSERT INTO CUSTOMER VALUES (202, 'Arun',  '9123456789');
+
+INSERT INTO ORDERS VALUES (301, 201, 101, DATE '2025-02-01');
+INSERT INTO ORDERS VALUES (302, 202, 102, DATE '2025-02-02');
+COMMIT;
+
+-- 1. List all food items
+SELECT * FROM FOOD_ITEM;
+
+-- 2. Customers who placed orders
+SELECT C.CustName, O.OrderDate
+FROM CUSTOMER C
+JOIN ORDERS O ON C.CustID = O.CustID;
+
+-- 3. Orders with restaurant name (4-table JOIN)
+SELECT C.CustName, F.FoodName, R.RestName
+FROM ORDERS O
+JOIN CUSTOMER C   ON O.CustID = C.CustID
+JOIN FOOD_ITEM F  ON O.FoodID = F.FoodID
+JOIN RESTAURANT R ON F.RestID = R.RestID;
+
+-- 4. Create View
+CREATE VIEW OrderSummary AS
+SELECT C.CustName, F.FoodName, R.RestName, O.OrderDate
+FROM ORDERS O
+JOIN CUSTOMER C   ON O.CustID = C.CustID
+JOIN FOOD_ITEM F  ON O.FoodID = F.FoodID
+JOIN RESTAURANT R ON F.RestID = R.RestID;
+
+SELECT * FROM OrderSummary;
+
+-- 5. Alter Table & Replace View
+ALTER TABLE CUSTOMER ADD Email VARCHAR(50);
+
+CREATE OR REPLACE VIEW OrderSummary AS
+SELECT C.CustName, C.Email, F.FoodName, R.RestName, O.OrderDate
+FROM ORDERS O
+JOIN CUSTOMER C   ON O.CustID = C.CustID
+JOIN FOOD_ITEM F  ON O.FoodID = F.FoodID
+JOIN RESTAURANT R ON F.RestID = R.RestID;
+
+SELECT * FROM OrderSummary;
+
+-- 6. Destroy View & Tables in reverse dependency order
+DROP VIEW OrderSummary;
+DROP TABLE ORDERS;
+DROP TABLE FOOD_ITEM;
+DROP TABLE CUSTOMER;
+DROP TABLE RESTAURANT;

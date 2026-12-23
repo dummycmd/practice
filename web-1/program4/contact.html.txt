@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact Us</title>
+</head>
+<body>
+    <h2>Contact Us</h2>
+    <p>
+        <b>ABC Hospital</b><br>
+        Hospital Road, Chennai, Tamil Nadu<br>
+        Phone: +91 98765 43210<br>
+        Email: abchospital@example.com
+    </p>
+</body>
+</html>

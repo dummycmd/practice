@@ -1,0 +1,103 @@
+================================================================
+Program 4: Logical Database Design, Views, Altering & Destroying Tables
+================================================================
+DATABASE    : Oracle SQL (runs as-is!).
+              For MySQL: replace VARCHAR2 -> VARCHAR, TO_DATE('2025-12-25','YYYY-MM-DD') -> '2025-12-25',
+              and remove parentheses in ALTER TABLE BOOK ADD Publisher VARCHAR(50);
+
+STEP-BY-STEP:
+1. Create BOOK, MEMBER, and BORROW tables.
+2. Insert rows into BOOK and MEMBER first, then BORROW (uses TO_DATE).
+3. Create view BORROWDETAILS and query it with SELECT * FROM BORROWDETAILS;
+4. Alter BOOK (ADD Publisher) and MEMBER (MODIFY Department size to 50).
+5. Replace BORROWDETAILS using CREATE OR REPLACE VIEW to add M.Department, then SELECT again.
+6. Drop view first, then drop tables in reverse dependency order: BORROW -> MEMBER -> BOOK.
+
+WATCH OUT / CLASSIC TRAPS (FIXED FROM PDF!):
+- PDF had a SPACE typo: "CREATE OR REPLACE VIEW BORROW DETAILS" -> must be BORROWDETAILS (one word)!
+- If you try DROP TABLE BOOK before DROP TABLE BORROW, Oracle/MySQL rejects it because BORROW
+  holds a Foreign Key referencing BOOK.
+
+KEY CONCEPTS & LIKELY VIVA QUESTIONS:
+Q: What is a View in SQL?
+A: A virtual table defined by a SELECT query. It stores the query definition (not duplicate data)
+   and simplifies complex JOINs or hides sensitive columns.
+
+Q: CREATE VIEW vs CREATE OR REPLACE VIEW?
+A: CREATE OR REPLACE updates an existing view's definition without needing to DROP it first.
+
+Q: ALTER TABLE ADD vs MODIFY?
+A: ADD inserts a new column. MODIFY changes an existing column's data type or size.
+
+Q: DELETE vs TRUNCATE vs DROP?
+A: DELETE removes specific rows (DML, can ROLLBACK).
+   TRUNCATE removes all rows quickly keeping table structure (DDL).
+   DROP deletes the entire table structure AND data permanently (DDL).
+
+================================================================
+COPY-PASTE SQL SOURCE CODE (program4.sql)
+================================================================
+
+-- EX NO 4: LOGICAL DATABASE DESIGN, VIEWS, ALTERING AND DESTROYING TABLES
+-- Oracle SQL syntax (VARCHAR2, TO_DATE, MODIFY).
+
+CREATE TABLE BOOK (
+    BookID INT PRIMARY KEY,
+    Title  VARCHAR2(20) NOT NULL,
+    Author VARCHAR2(30),
+    Price  DECIMAL(6,2) CHECK (Price > 0)
+);
+
+CREATE TABLE MEMBER (
+    MemberID   INT PRIMARY KEY,
+    MemberName VARCHAR2(30),
+    Department VARCHAR2(30)
+);
+
+CREATE TABLE BORROW (
+    BorrowID   INT PRIMARY KEY,
+    MemberID   INT,
+    BookID     INT,
+    BorrowDate DATE,
+    CONSTRAINT fk_Member FOREIGN KEY (MemberID) REFERENCES MEMBER(MemberID),
+    CONSTRAINT fk_Book   FOREIGN KEY (BookID)   REFERENCES BOOK(BookID)
+);
+
+INSERT INTO BOOK VALUES (1, 'TURNING POINTS', 'Abdul Kalam A P J', 250.00);
+INSERT INTO BOOK VALUES (2, 'THE ANARCHY',    'William Dalrymple', 299.00);
+
+INSERT INTO MEMBER VALUES (101, 'Kiran M',        'MCA');
+INSERT INTO MEMBER VALUES (102, 'Bala Murugan I', 'MSC CS');
+
+INSERT INTO BORROW VALUES (8520, 101, 2, TO_DATE('2025-12-25', 'YYYY-MM-DD'));
+INSERT INTO BORROW VALUES (2580, 102, 1, TO_DATE('2025-11-11', 'YYYY-MM-DD'));
+
+COMMIT;
+
+-- Create View
+CREATE VIEW BORROWDETAILS AS
+SELECT M.MemberName, B.Title, BR.BorrowDate
+FROM MEMBER M
+JOIN BORROW BR ON M.MemberID = BR.MemberID
+JOIN BOOK B    ON B.BookID   = BR.BookID;
+
+SELECT * FROM BORROWDETAILS;
+
+-- Alter Tables
+ALTER TABLE BOOK ADD (Publisher VARCHAR2(50));
+ALTER TABLE MEMBER MODIFY Department VARCHAR2(50);
+
+-- Replace View to include Department (fixed PDF typo: was "BORROW DETAILS" with a space!)
+CREATE OR REPLACE VIEW BORROWDETAILS AS
+SELECT M.MemberName, M.Department, B.Title, BR.BorrowDate
+FROM MEMBER M
+JOIN BORROW BR ON M.MemberID = BR.MemberID
+JOIN BOOK B    ON B.BookID   = BR.BookID;
+
+SELECT * FROM BORROWDETAILS;
+
+-- Destroy View and Tables (child table BORROW MUST be dropped first!)
+DROP VIEW BORROWDETAILS;
+DROP TABLE BORROW;
+DROP TABLE MEMBER;
+DROP TABLE BOOK;

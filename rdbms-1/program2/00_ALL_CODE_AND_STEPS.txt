@@ -1,0 +1,105 @@
+================================================================
+Program 2: Transaction Management (SAVEPOINT, ROLLBACK, COMMIT)
+================================================================
+DATABASE    : Oracle (runs as-is) OR MySQL (add "START TRANSACTION;" before the debit!)
+EXTRA SETUP : None.
+
+STEP-BY-STEP:
+1. Create ACCOUNT and TRANSACTION_LOG tables and insert initial rows (A101=10000, A102=5000).
+2. Run COMMIT; (saves initial balances).
+3. If using MySQL, run:  SET autocommit = 0; START TRANSACTION;
+   (In Oracle, a transaction begins automatically on the first DML statement.)
+4. Run the debit UPDATE + INSERT TransID 1 -> SAVEPOINT AfterDebit;
+5. Run the credit UPDATE + INSERT TransID 2 -> ROLLBACK TO AfterDebit;
+6. Reapply the credit UPDATE + INSERT TransID 3 -> COMMIT;
+7. Run SELECT * FROM ACCOUNT; and SELECT * FROM TRANSACTION_LOG;
+   Expected:
+     A101 (Karan) = 8000 | A102 (Meera) = 7000
+     TRANSACTION_LOG has TransID 1 and TransID 3 (TransID 2 was rolled back!).
+
+WATCH OUT / CLASSIC TRAPS:
+- In MySQL, autocommit is ON by default! If you forget "START TRANSACTION;" in MySQL,
+  ROLLBACK TO AfterDebit will throw an error (SAVEPOINT does not exist).
+- In Oracle, COMMIT ends the transaction and clears all savepoints.
+
+KEY CONCEPTS & LIKELY VIVA QUESTIONS:
+Q: What are TCL commands?
+A: Transaction Control Language: COMMIT (save permanently), ROLLBACK (undo changes),
+   SAVEPOINT (mark an intermediate point inside a transaction).
+
+Q: ROLLBACK vs ROLLBACK TO savepoint?
+A: ROLLBACK undoes the ENTIRE transaction back to the last COMMIT.
+   ROLLBACK TO AfterDebit undoes only statements executed AFTER that savepoint (partial undo).
+
+Q: What are the ACID properties?
+A: Atomicity (all or nothing), Consistency (valid state before & after),
+   Isolation (concurrent transactions don't interfere), Durability (committed changes survive crashes).
+
+Q: Why is fund transfer the classic transaction example?
+A: If debit succeeds and credit fails, money would vanish! Transactions ensure both happen or neither does.
+
+================================================================
+COPY-PASTE SQL SOURCE CODE (program2.sql)
+================================================================
+
+-- EX NO 2: TRANSACTION MANAGEMENT IN DBMS
+-- Oracle: transactions start automatically.
+-- MySQL : run "SET autocommit = 0; START TRANSACTION;" before UPDATE/SAVEPOINT!
+
+CREATE TABLE ACCOUNT (
+    AccNo      VARCHAR(10) PRIMARY KEY,
+    HolderName VARCHAR(50),
+    Balance    INT
+);
+
+CREATE TABLE TRANSACTION_LOG (
+    TransID INT PRIMARY KEY,
+    AccNo   VARCHAR(10),
+    Amount  INT,
+    Type    VARCHAR(10),
+    FOREIGN KEY (AccNo) REFERENCES ACCOUNT(AccNo)
+);
+
+INSERT INTO ACCOUNT VALUES ('A101', 'Karan', 10000);
+INSERT INTO ACCOUNT VALUES ('A102', 'Meera', 5000);
+COMMIT;
+
+-- Uncomment in MySQL:
+-- SET autocommit = 0;
+-- START TRANSACTION;
+
+-- Step 1: Debit 2000 from Karan (A101 -> 8000)
+UPDATE ACCOUNT
+SET Balance = Balance - 2000
+WHERE AccNo = 'A101';
+
+INSERT INTO TRANSACTION_LOG VALUES (1, 'A101', 2000, 'DEBIT');
+
+-- Step 2: Create a Savepoint right after debit
+SAVEPOINT AfterDebit;
+
+-- Step 3: Credit 2000 to Meera + log (will be undone)
+UPDATE ACCOUNT
+SET Balance = Balance + 2000
+WHERE AccNo = 'A102';
+
+INSERT INTO TRANSACTION_LOG VALUES (2, 'A102', 2000, 'CREDIT');
+
+-- Step 4: Partial rollback back to AfterDebit (keeps debit, undoes credit & TransID 2)
+ROLLBACK TO AfterDebit;
+
+-- Step 5: Reapply the correct credit + log TransID 3
+UPDATE ACCOUNT
+SET Balance = Balance + 2000
+WHERE AccNo = 'A102';
+
+INSERT INTO TRANSACTION_LOG VALUES (3, 'A102', 2000, 'CREDIT');
+
+-- Step 6: Save permanently
+COMMIT;
+
+-- Verify final results:
+-- ACCOUNT         : A101 = 8000, A102 = 7000
+-- TRANSACTION_LOG : TransID 1 (DEBIT) and TransID 3 (CREDIT) only (no TransID 2!)
+SELECT * FROM ACCOUNT;
+SELECT * FROM TRANSACTION_LOG;

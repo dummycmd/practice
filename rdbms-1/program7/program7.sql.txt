@@ -1,0 +1,56 @@
+-- EX NO 7: ACID PROPERTIES, CONCURRENCY, LOCKING & TRANSACTION SUPPORT
+-- Oracle SQL syntax (NUMBER, VARCHAR2, LOCK TABLE ... IN EXCLUSIVE MODE).
+
+CREATE TABLE PRODUCT (
+    ProductID   NUMBER PRIMARY KEY,
+    ProductName VARCHAR2(50),
+    Stock       NUMBER CHECK (Stock >= 0)
+);
+
+CREATE TABLE SALES (
+    SaleID    NUMBER PRIMARY KEY,
+    ProductID NUMBER,
+    Quantity  NUMBER CHECK (Quantity > 0),
+    CONSTRAINT fk_prod FOREIGN KEY (ProductID) REFERENCES PRODUCT(ProductID)
+);
+
+INSERT INTO PRODUCT VALUES (1, 'Printer', 20);
+INSERT INTO PRODUCT VALUES (2, 'Scanner', 15);
+COMMIT;
+
+SELECT * FROM PRODUCT;
+SELECT * FROM SALES;
+
+-- Durability (COMMIT)
+INSERT INTO SALES VALUES (101, 1, 5);
+UPDATE PRODUCT SET Stock = Stock - 5 WHERE ProductID = 1;
+COMMIT;
+
+-- Atomicity (ROLLBACK)
+INSERT INTO SALES VALUES (102, 2, 3);
+UPDATE PRODUCT SET Stock = Stock - 3 WHERE ProductID = 2;
+ROLLBACK;
+
+SELECT * FROM PRODUCT;   -- Printer=15, Scanner=15 (Sale 102 undone!)
+SELECT * FROM SALES;     -- Only Sale 101 remains
+
+-- Sequential updates (simulating schedule)
+UPDATE PRODUCT SET Stock = Stock - 2 WHERE ProductID = 2;
+COMMIT;
+UPDATE PRODUCT SET Stock = Stock - 3 WHERE ProductID = 2;
+COMMIT;
+
+-- Lock-based concurrency control (Isolation)
+LOCK TABLE PRODUCT IN EXCLUSIVE MODE;
+UPDATE PRODUCT SET Stock = Stock - 1 WHERE ProductID = 1;
+COMMIT;
+
+-- Partial rollback using SAVEPOINT
+SAVEPOINT sp1;
+UPDATE PRODUCT SET Stock = Stock - 10 WHERE ProductID = 2;
+ROLLBACK TO sp1;
+COMMIT;
+
+-- Final state: Printer = 14, Scanner = 10, Sales = [101]
+SELECT * FROM PRODUCT;
+SELECT * FROM SALES;

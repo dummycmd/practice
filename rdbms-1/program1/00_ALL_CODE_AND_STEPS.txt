@@ -1,0 +1,94 @@
+================================================================
+Program 1: Primary Key & Foreign Key
+================================================================
+DATABASE    : Oracle (SQL*Plus / SQL Developer / Live SQL) OR MySQL Workbench
+EXTRA SETUP : None (pure SQL DDL + DML + JOIN).
+
+STEP-BY-STEP:
+1. Open your SQL environment (Oracle SQL*Plus / SQL Developer / Live SQL / MySQL).
+   (In MySQL, create & select a database first: CREATE DATABASE rdbms_lab; USE rdbms_lab;)
+2. Copy and run the CREATE TABLE statements in order: STUDENT, COURSE, then ENROLLMENT.
+3. Run the INSERT statements (parent tables FIRST, then ENROLLMENT).
+4. Run COMMIT; (important in Oracle so changes are saved).
+5. Run both SELECT queries and verify:
+   - DBMS students : Arjun, Rahul
+   - CSE students  : S101 Arjun (19), S103 Rahul (21)
+
+WATCH OUT / CLASSIC TRAPS:
+- You MUST create & insert into parent tables (STUDENT, COURSE) BEFORE child table (ENROLLMENT),
+  otherwise you get a Foreign Key error!
+- To drop later, drop in REVERSE order: ENROLLMENT -> COURSE -> STUDENT.
+- Every statement ends with a semicolon (;).
+
+KEY CONCEPTS & LIKELY VIVA QUESTIONS:
+Q: Primary Key vs Foreign Key?
+A: Primary Key uniquely identifies each row in a table (cannot be NULL or duplicate).
+   Foreign Key references the Primary Key of another table to link rows and enforce referential integrity.
+
+Q: Why do we need the ENROLLMENT table?
+A: A student can take many courses and a course has many students (many-to-many relationship).
+   ENROLLMENT acts as a junction/bridge table linking STUDENT and COURSE.
+
+Q: What happens if you try to insert StudentID = 'S999' into ENROLLMENT?
+A: Rejected by the Foreign Key constraint because 'S999' does not exist in STUDENT.
+
+Q: What type of JOIN is used in Query 1?
+A: INNER JOIN (default for JOIN) — returns only matching rows across STUDENT, ENROLLMENT, and COURSE.
+
+Q: DDL vs DML?
+A: DDL (CREATE, ALTER, DROP) defines table structure. DML (INSERT, UPDATE, DELETE, SELECT) works with data.
+
+================================================================
+COPY-PASTE SQL SOURCE CODE (program1.sql)
+================================================================
+
+-- EX NO 1: PRIMARY KEY & FOREIGN KEY
+-- Run in: Oracle SQL*Plus / SQL Developer / Oracle Live SQL / MySQL
+
+CREATE TABLE STUDENT (
+    StudentID VARCHAR(10) PRIMARY KEY,
+    Name      VARCHAR(50),
+    Dept      VARCHAR(20),
+    Age       INT
+);
+
+CREATE TABLE COURSE (
+    CourseID   VARCHAR(10) PRIMARY KEY,
+    CourseName VARCHAR(50),
+    Credits    INT
+);
+
+CREATE TABLE ENROLLMENT (
+    EnrollID  VARCHAR(10) PRIMARY KEY,
+    StudentID VARCHAR(10),
+    CourseID  VARCHAR(10),
+    Grade     CHAR(2),
+    FOREIGN KEY (StudentID) REFERENCES STUDENT(StudentID),
+    FOREIGN KEY (CourseID)  REFERENCES COURSE(CourseID)
+);
+
+-- Insert into parent tables FIRST (STUDENT, COURSE), then child table (ENROLLMENT)
+INSERT INTO STUDENT VALUES ('S101', 'Arjun', 'CSE', 19);
+INSERT INTO STUDENT VALUES ('S102', 'Meera', 'ECE', 20);
+INSERT INTO STUDENT VALUES ('S103', 'Rahul', 'CSE', 21);
+
+INSERT INTO COURSE VALUES ('C001', 'DBMS', 4);
+INSERT INTO COURSE VALUES ('C002', 'Python', 3);
+
+INSERT INTO ENROLLMENT VALUES ('E01', 'S101', 'C001', 'A');
+INSERT INTO ENROLLMENT VALUES ('E02', 'S102', 'C002', 'B');
+INSERT INTO ENROLLMENT VALUES ('E03', 'S103', 'C001', 'A');
+
+COMMIT;
+
+-- Query 1: Students enrolled in the DBMS course
+SELECT STUDENT.Name
+FROM STUDENT
+JOIN ENROLLMENT ON STUDENT.StudentID = ENROLLMENT.StudentID
+JOIN COURSE     ON ENROLLMENT.CourseID = COURSE.CourseID
+WHERE COURSE.CourseName = 'DBMS';
+
+-- Query 2: Students belonging to the CSE department
+SELECT StudentID, Name, Dept, Age
+FROM STUDENT
+WHERE Dept = 'CSE';

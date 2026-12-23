@@ -1,0 +1,163 @@
+================================================================
+Program 12: Integrated Project - Smart Supply Chain Management System
+================================================================
+DATABASE    : Oracle SQL & PL/SQL (SQL*Plus / SQL Developer / Oracle Live SQL)
+EXTRA SETUP : Run in a clean schema (or drop old PRODUCT/ORDERS tables from earlier programs!).
+              For CREATE USER staff: run ALTER SESSION SET "_ORACLE_SCRIPT"=true; first on Oracle 12c+.
+
+STEP-BY-STEP:
+1. Create SUPPLIER, PRODUCT, WAREHOUSE, ORDERS tables (constraint names prefixed with fk_sc_ to avoid clashes).
+2. Insert the sample data (note: printed PDF skipped INSERT statements — added here so outputs show real rows!).
+3. Run ORDER_SUMMARY view, basic/aggregate queries, and nested query.
+4. Create trigger check_quantity (with trailing "/" on its own line!).
+   (Optional test: inserting Quantity = 0 triggers ORA-20001: Invalid Quantity!)
+5. Run Transaction Management (UPDATE + COMMIT), Security (CREATE USER + GRANT), Concurrency (LOCK TABLE).
+6. Run Distributed Fragmentation (ORDERS_SITE1 & ORDERS_SITE2) + Distributed Sorting query.
+7. Run ORDBMS part: CREATE TYPE LOCATION_OBJ (with "/"), SMART_WAREHOUSE table, INSERT & SELECT.
+
+WATCH OUT / CLASSIC TRAPS (FIXED FROM PDF!):
+- PDF omitted INSERT statements -> without them, every query returns 0 rows! Included here.
+- PDF omitted "/" after CREATE TRIGGER and CREATE TYPE LOCATION_OBJ -> added here!
+- PDF reused constraint name fk_prod (clashes if Program 7 is in the same schema) -> renamed to fk_sc_prod.
+
+KEY CONCEPTS & LIKELY VIVA QUESTIONS:
+Q: How does this mini-project combine ALL 5 DBMS syllabus units?
+A: Unit 1 -> ER & Relational Schema (PK/FK across 4 tables)
+   Unit 2 -> SQL Queries, Views, Nested Queries, Active Trigger
+   Unit 3 -> Normalization & ACID Transactions (COMMIT)
+   Unit 4 -> Security (CREATE USER/GRANT) & Concurrency (LOCK TABLE)
+   Unit 5 -> Distributed Fragmentation (ORDERS_SITE1/2) & ORDBMS (LOCATION_OBJ)
+
+Q: What does "CREATE TABLE ORDERS_SITE1 AS SELECT * FROM ORDERS WHERE WarehouseID = 1" do?
+A: CTAS (Create Table As Select) — creates a new table and copies matching rows in one statement
+   (demonstrating horizontal fragmentation by warehouse!).
+
+Q: What happens if you insert an order with Quantity = -5?
+A: Trigger check_quantity fires BEFORE INSERT and aborts it with ORA-20001: Invalid Quantity.
+
+================================================================
+COPY-PASTE SQL SOURCE CODE (program12.sql)
+================================================================
+
+-- EX NO 12: INTEGRATED DATABASE PROJECT - SMART SUPPLY CHAIN MANAGEMENT SYSTEM
+-- Target: Oracle SQL & PL/SQL (includes sample INSERTs missing from the printed PDF!)
+
+-- 1. Core Relational Schema
+CREATE TABLE SUPPLIER (
+    SupplierID   INT PRIMARY KEY,
+    SupplierName VARCHAR(50),
+    City         VARCHAR(50)
+);
+
+CREATE TABLE PRODUCT (
+    ProductID   INT PRIMARY KEY,
+    ProductName VARCHAR(50),
+    Price       DECIMAL(10,2)
+);
+
+CREATE TABLE WAREHOUSE (
+    WarehouseID INT PRIMARY KEY,
+    Location    VARCHAR(50)
+);
+
+CREATE TABLE ORDERS (
+    OrderID     INT PRIMARY KEY,
+    ProductID   INT,
+    SupplierID  INT,
+    WarehouseID INT,
+    OrderDate   DATE,
+    Quantity    INT,
+    CONSTRAINT fk_sc_prod FOREIGN KEY (ProductID)   REFERENCES PRODUCT(ProductID),
+    CONSTRAINT fk_sc_sup  FOREIGN KEY (SupplierID)  REFERENCES SUPPLIER(SupplierID),
+    CONSTRAINT fk_sc_wh   FOREIGN KEY (WarehouseID) REFERENCES WAREHOUSE(WarehouseID)
+);
+
+-- Sample Data (added so all queries below return real rows!)
+INSERT INTO SUPPLIER  VALUES (1, 'Apex Traders',  'Chennai');
+INSERT INTO SUPPLIER  VALUES (2, 'Global Supply', 'Mumbai');
+
+INSERT INTO PRODUCT   VALUES (101, 'Laptop',   55000);
+INSERT INTO PRODUCT   VALUES (102, 'Keyboard',   800);
+INSERT INTO PRODUCT   VALUES (103, 'Monitor',  12000);
+
+INSERT INTO WAREHOUSE VALUES (1, 'Chennai Hub');
+INSERT INTO WAREHOUSE VALUES (2, 'Bangalore Hub');
+
+INSERT INTO ORDERS VALUES (1001, 101, 1, 1, DATE '2025-02-01', 5);
+INSERT INTO ORDERS VALUES (1002, 102, 2, 2, DATE '2025-02-02', 2);
+INSERT INTO ORDERS VALUES (1003, 103, 1, 2, DATE '2025-02-03', 4);
+COMMIT;
+
+-- 2. View
+CREATE VIEW ORDER_SUMMARY AS
+SELECT OrderID, ProductID, Quantity
+FROM ORDERS;
+
+SELECT * FROM ORDER_SUMMARY;
+
+-- 3. Basic & Aggregate Queries
+SELECT ProductName FROM PRODUCT WHERE Price > 1000;
+SELECT SupplierID, COUNT(*) AS OrderCount FROM ORDERS GROUP BY SupplierID;
+
+-- 4. Nested Query
+SELECT ProductName
+FROM PRODUCT
+WHERE ProductID IN (SELECT ProductID FROM ORDERS WHERE Quantity > 3);
+
+-- 5. Active Database Trigger (validates Quantity > 0)
+CREATE OR REPLACE TRIGGER check_quantity
+BEFORE INSERT ON ORDERS
+FOR EACH ROW
+BEGIN
+    IF :NEW.Quantity <= 0 THEN
+        RAISE_APPLICATION_ERROR(-20001, 'Invalid Quantity');
+    END IF;
+END;
+/
+
+-- 6. Transaction Management (ACID)
+UPDATE PRODUCT SET Price = Price + 100 WHERE ProductID = 101;
+COMMIT;
+
+-- 7. Security (requires DBA / _ORACLE_SCRIPT=true in Oracle 12c+ CDB)
+-- ALTER SESSION SET "_ORACLE_SCRIPT"=true;
+CREATE USER staff IDENTIFIED BY staff123;
+GRANT SELECT ON PRODUCT TO staff;
+
+-- 8. Concurrency Control (2PL / Exclusive Table Lock)
+LOCK TABLE PRODUCT IN EXCLUSIVE MODE;
+UPDATE PRODUCT SET Price = Price + 50 WHERE ProductID = 102;
+COMMIT;
+
+-- 9. Distributed Database (Horizontal Fragmentation + Distributed Sorting)
+CREATE TABLE ORDERS_SITE1 AS
+SELECT * FROM ORDERS WHERE WarehouseID = 1;
+
+CREATE TABLE ORDERS_SITE2 AS
+SELECT * FROM ORDERS WHERE WarehouseID = 2;
+
+SELECT * FROM (
+    SELECT * FROM ORDERS_SITE1
+    UNION ALL
+    SELECT * FROM ORDERS_SITE2
+) ALL_ORDERS
+ORDER BY Quantity DESC;
+
+-- 10. Object Database System (ORDBMS)
+CREATE TYPE LOCATION_OBJ AS OBJECT (
+    City  VARCHAR(50),
+    State VARCHAR(50)
+);
+/
+
+CREATE TABLE SMART_WAREHOUSE (
+    WarehouseID INT PRIMARY KEY,
+    Location    LOCATION_OBJ,
+    Capacity    INT
+);
+
+INSERT INTO SMART_WAREHOUSE VALUES (1, LOCATION_OBJ('Chennai', 'Tamil Nadu'), 5000);
+COMMIT;
+
+SELECT w.WarehouseID, w.Location.City, w.Location.State, w.Capacity
+FROM SMART_WAREHOUSE w;

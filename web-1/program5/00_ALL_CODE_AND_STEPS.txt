@@ -1,0 +1,169 @@
+================================================================
+Program 5: Bio-Data Webpage
+================================================================
+SOFTWARE    : Notepad + Any Browser
+EXTRA SETUP : Profile photo named profile.jpg in the SAME folder as index.html.
+HOW TO RUN  : Save as index.html (All Files) -> Double-click to open in browser.
+
+================================================================
+STEP-BY-STEP IN NOTEPAD
+================================================================
+1. Create a folder named: program5
+2. Place profile.jpg inside program5\ (150x180 or any portrait image named profile.jpg).
+3. Open Notepad -> paste index.html code below.
+4. File -> Save As: index.html (Save as type: All Files (*.*)) inside program5\
+5. Double-click index.html in Chrome/Edge.
+6. Test & Verify:
+   - Profile photo renders cleanly.
+   - Personal Information table & Educational Qualification table align properly.
+   - Technical Skills (<ul>), Academic Projects (<ol>), Strengths (<ul>), Declaration render cleanly.
+   - Clicking the email link (mailto:priya@example.com) attempts to open your email app.
+
+WATCH OUT / CLASSIC TRAPS:
+- Save as "All Files (*.*)" so Notepad does not save index.html.txt.
+- Fix any unclosed <tr> tag (the printed PDF had <tr> instead of </tr> on the table header row!).
+- Keep profile.jpg in the exact same folder as index.html.
+
+================================================================
+KEY CONCEPTS & LIKELY VIVA QUESTIONS
+================================================================
+Q: What does href="mailto:priya@example.com" do?
+A: Creates an email link that opens the user's default email client with the "To:" field pre-filled.
+
+Q: What is the purpose of the alt attribute on <img>?
+A: Shows alternative text if the image fails to load and helps screen readers (accessibility).
+
+Q: What is the <address> tag used for?
+A: Semantic HTML tag for contact information (email, phone, physical location) of the author/page.
+
+Q: Difference between <b> and <strong>?
+A: Both render bold text, but <b> is purely visual while <strong> conveys semantic importance.
+
+Q: Why use tables for Personal Info & Education instead of plain paragraphs?
+A: Data is structured as key-value pairs and multi-column records (Qualification, Institution, Year, %),
+   so tables align columns cleanly and improve readability.
+
+================================================================
+COPY-PASTE SOURCE CODE
+================================================================
+
+----------------------------------------------------------------
+FILE: index.html
+----------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Bio-Data</title>
+</head>
+<body>
+    <header>
+        <center>
+            <h1>BIO-DATA</h1>
+            <img src="profile.jpg" width="150" height="180" alt="Profile Photo">
+            <h2>Priya Kumar</h2>
+        </center>
+    </header>
+    <hr>
+    <h2>1. Personal Information</h2>
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Name</th>
+            <td>Priya Kumar</td>
+        </tr>
+        <tr>
+            <th>Date of Birth</th>
+            <td>15 June 2000</td>
+        </tr>
+        <tr>
+            <th>Gender</th>
+            <td>Female</td>
+        </tr>
+        <tr>
+            <th>Nationality</th>
+            <td>Indian</td>
+        </tr>
+        <tr>
+            <th>Languages</th>
+            <td>Tamil, English, Hindi</td>
+        </tr>
+        <tr>
+            <th>Hobbies</th>
+            <td>Reading, Music, Travelling</td>
+        </tr>
+    </table>
+    <hr>
+    <h2>2. Career Objective</h2>
+    <p>To obtain a challenging position in a reputed organization where I can use my technical knowledge and skills while learning new technologies.</p>
+    <hr>
+    <h2>3. Educational Qualification</h2>
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Qualification</th>
+            <th>Institution</th>
+            <th>Year</th>
+            <th>Percentage</th>
+        </tr>
+        <tr>
+            <td>SSLC</td>
+            <td>ABC School</td>
+            <td>2016</td>
+            <td>92%</td>
+        </tr>
+        <tr>
+            <td>HSC</td>
+            <td>ABC School</td>
+            <td>2018</td>
+            <td>88%</td>
+        </tr>
+        <tr>
+            <td>B.Sc. Computer Science</td>
+            <td>ABC College</td>
+            <td>2021</td>
+            <td>85%</td>
+        </tr>
+    </table>
+    <hr>
+    <h2>4. Technical Skills</h2>
+    <ul>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>Python</li>
+        <li>Java</li>
+        <li>Database Management</li>
+    </ul>
+    <hr>
+    <h2>5. Academic Projects</h2>
+    <ol>
+        <li>Student Management System</li>
+        <li>Online Book Store</li>
+    </ol>
+    <hr>
+    <h2>6. Strengths</h2>
+    <ul>
+        <li>Good Communication</li>
+        <li>Problem Solving</li>
+        <li>Teamwork</li>
+        <li>Time Management</li>
+        <li>Quick Learner</li>
+    </ul>
+    <hr>
+    <h2>7. Declaration</h2>
+    <p>I hereby declare that the information given above is true and correct to the best of my knowledge.</p>
+    <p><b>Place:</b> Chennai</p>
+    <p><b>Date:</b> 23 August 2026</p>
+    <p><b>Signature:</b> Priya Kumar</p>
+    <hr>
+    <footer>
+        <h2>Contact Information</h2>
+        <address>
+            Email: <a href="mailto:priya@example.com">priya@example.com</a><br>
+            Phone: +91 98765 43210<br>
+            Location: Chennai, Tamil Nadu
+        </address>
+    </footer>
+</body>
+</html>
+
+

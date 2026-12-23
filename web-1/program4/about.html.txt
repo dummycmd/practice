@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>About Us</title>
+</head>
+<body>
+    <h2>About Us</h2>
+    <p>ABC Hospital is a modern healthcare institution providing affordable and quality medical treatment.</p>
+    <p>Our hospital focuses on patient care, safety and advanced medical facilities.</p>
+</body>
+</html>

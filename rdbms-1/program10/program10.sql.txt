@@ -1,0 +1,45 @@
+-- EX NO 10: PARALLEL & DISTRIBUTED DATABASES
+-- Fixed PDF typo: removed "AS" before subquery alias ALL_SHIPMENTS (Oracle forbids "AS" on tables!)
+
+-- 1. Create horizontally fragmented distributed tables (two sites, identical schema)
+CREATE TABLE SHIPMENT_SITE1 (
+    ShipID       INT PRIMARY KEY,
+    CustomerName VARCHAR(50),
+    City         VARCHAR(50),
+    Weight       INT
+);
+
+CREATE TABLE SHIPMENT_SITE2 (
+    ShipID       INT PRIMARY KEY,
+    CustomerName VARCHAR(50),
+    City         VARCHAR(50),
+    Weight       INT
+);
+
+-- 2. Insert sample shipment records at each site
+INSERT INTO SHIPMENT_SITE1 VALUES (1, 'Kumar', 'Chennai',   120);
+INSERT INTO SHIPMENT_SITE1 VALUES (2, 'Anita', 'Bangalore',  80);
+INSERT INTO SHIPMENT_SITE2 VALUES (3, 'Rahul', 'Hyderabad', 150);
+INSERT INTO SHIPMENT_SITE2 VALUES (4, 'Sneha', 'Pune',       90);
+COMMIT;
+
+-- 3. Parallel Query Evaluation (selection across both sites)
+SELECT * FROM SHIPMENT_SITE1 WHERE Weight > 100;
+SELECT * FROM SHIPMENT_SITE2 WHERE Weight > 100;
+
+-- 4. Parallel Projection
+SELECT ShipID, CustomerName FROM SHIPMENT_SITE1;
+SELECT ShipID, CustomerName FROM SHIPMENT_SITE2;
+
+-- 5. Combine sites using UNION ALL (avoids expensive duplicate elimination)
+SELECT * FROM SHIPMENT_SITE1
+UNION ALL
+SELECT * FROM SHIPMENT_SITE2;
+
+-- 6. Distributed Sorting (works in BOTH Oracle and MySQL — no "AS" keyword!)
+SELECT * FROM (
+    SELECT * FROM SHIPMENT_SITE1
+    UNION ALL
+    SELECT * FROM SHIPMENT_SITE2
+) ALL_SHIPMENTS
+ORDER BY Weight DESC;

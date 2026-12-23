@@ -1,0 +1,59 @@
+-- EX NO 11: OBJECT DATABASE SYSTEMS (ORACLE ORDBMS)
+-- Target: Oracle SQL*Plus / SQL Developer / Oracle Live SQL
+-- Note: MySQL does NOT support CREATE TYPE AS OBJECT! Must run on Oracle.
+
+-- 1. Structured object type for Address
+CREATE TYPE ADDRESS_TYPE AS OBJECT (
+    Street  VARCHAR(50),
+    City    VARCHAR(30),
+    Pincode VARCHAR(10)
+);
+/
+
+-- 2. Base object type with Member Function (NOT FINAL allows inheritance!)
+CREATE TYPE PROPERTY_TYPE AS OBJECT (
+    PropertyID INT,
+    OwnerName  VARCHAR(50),
+    Address    ADDRESS_TYPE,
+    Area       INT,
+    Price      DECIMAL(12,2),
+    MEMBER FUNCTION price_per_sqft RETURN DECIMAL
+) NOT FINAL;
+/
+
+-- 3. Implementation body of the member function
+CREATE TYPE BODY PROPERTY_TYPE AS
+    MEMBER FUNCTION price_per_sqft RETURN DECIMAL IS
+    BEGIN
+        RETURN Price / Area;
+    END;
+END;
+/
+
+-- 4. Subtype inheriting from PROPERTY_TYPE
+CREATE TYPE RESIDENTIAL_PROPERTY UNDER PROPERTY_TYPE (
+    Bedrooms INT
+);
+/
+
+-- 5. Object Table storing PROPERTY_TYPE instances
+CREATE TABLE PROPERTY_TABLE OF PROPERTY_TYPE (
+    PRIMARY KEY (PropertyID)
+);
+
+-- 6. Insert object instance using constructors
+INSERT INTO PROPERTY_TABLE VALUES (
+    PROPERTY_TYPE(
+        1,
+        'Suresh',
+        ADDRESS_TYPE('MG Road', 'Chennai', '600001'),
+        1200,
+        7500000
+    )
+);
+COMMIT;
+
+-- 7. Query nested object attribute & invoke member function (must use table alias "p"!)
+SELECT p.OwnerName, p.Address.City, p.price_per_sqft() AS PricePerSqFt
+FROM PROPERTY_TABLE p;
+-- Expected: Suresh | Chennai | 6250

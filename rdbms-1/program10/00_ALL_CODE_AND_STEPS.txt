@@ -1,0 +1,83 @@
+================================================================
+Program 10: Parallel & Distributed Databases
+================================================================
+DATABASE    : Runs in BOTH Oracle and MySQL!
+EXTRA SETUP : None.
+
+STEP-BY-STEP:
+1. Create SHIPMENT_SITE1 and SHIPMENT_SITE2 (identical schema simulating 2 network sites).
+2. Insert 2 shipments into each site -> COMMIT.
+3. Run selection queries (Weight > 100) -> returns Kumar (120) and Rahul (150).
+4. Run projection queries (ShipID, CustomerName).
+5. Combine both sites with UNION ALL (all 4 shipments).
+6. Run Distributed Sorting (ORDER BY Weight DESC) -> Rahul (150), Kumar (120), Sneha (90), Anita (80).
+
+WATCH OUT / CLASSIC TRAPS (FIXED FROM PDF!):
+- PDF wrote ") AS ALL_SHIPMENTS" — Oracle throws ORA-00933 because Oracle does NOT allow the
+  "AS" keyword for table/subquery aliases! Removing "AS" works in BOTH Oracle and MySQL.
+
+KEY CONCEPTS & LIKELY VIVA QUESTIONS:
+Q: Horizontal Fragmentation vs Vertical Fragmentation?
+A: Horizontal splits ROWS across sites (same columns at Site 1 and Site 2 — used here!).
+   Vertical splits COLUMNS across sites (e.g., personal info on Site 1, salary on Site 2, both keeping PK).
+
+Q: Parallel DB vs Distributed DB?
+A: Parallel DB: multiple CPUs/disks tightly coupled in ONE location for SPEED (throughput).
+   Distributed DB: data spread across geographically separated network sites for AVAILABILITY & locality.
+
+Q: Why use UNION ALL instead of UNION here?
+A: UNION sorts and deduplicates rows (expensive across network sites). Since ShipIDs are disjoint
+   across sites, UNION ALL is much faster.
+
+Q: What is Distribution Transparency?
+A: Users query data as if it lives in one single database without knowing which physical site stores it.
+
+================================================================
+COPY-PASTE SQL SOURCE CODE (program10.sql)
+================================================================
+
+-- EX NO 10: PARALLEL & DISTRIBUTED DATABASES
+-- Fixed PDF typo: removed "AS" before subquery alias ALL_SHIPMENTS (Oracle forbids "AS" on tables!)
+
+-- 1. Create horizontally fragmented distributed tables (two sites, identical schema)
+CREATE TABLE SHIPMENT_SITE1 (
+    ShipID       INT PRIMARY KEY,
+    CustomerName VARCHAR(50),
+    City         VARCHAR(50),
+    Weight       INT
+);
+
+CREATE TABLE SHIPMENT_SITE2 (
+    ShipID       INT PRIMARY KEY,
+    CustomerName VARCHAR(50),
+    City         VARCHAR(50),
+    Weight       INT
+);
+
+-- 2. Insert sample shipment records at each site
+INSERT INTO SHIPMENT_SITE1 VALUES (1, 'Kumar', 'Chennai',   120);
+INSERT INTO SHIPMENT_SITE1 VALUES (2, 'Anita', 'Bangalore',  80);
+INSERT INTO SHIPMENT_SITE2 VALUES (3, 'Rahul', 'Hyderabad', 150);
+INSERT INTO SHIPMENT_SITE2 VALUES (4, 'Sneha', 'Pune',       90);
+COMMIT;
+
+-- 3. Parallel Query Evaluation (selection across both sites)
+SELECT * FROM SHIPMENT_SITE1 WHERE Weight > 100;
+SELECT * FROM SHIPMENT_SITE2 WHERE Weight > 100;
+
+-- 4. Parallel Projection
+SELECT ShipID, CustomerName FROM SHIPMENT_SITE1;
+SELECT ShipID, CustomerName FROM SHIPMENT_SITE2;
+
+-- 5. Combine sites using UNION ALL (avoids expensive duplicate elimination)
+SELECT * FROM SHIPMENT_SITE1
+UNION ALL
+SELECT * FROM SHIPMENT_SITE2;
+
+-- 6. Distributed Sorting (works in BOTH Oracle and MySQL — no "AS" keyword!)
+SELECT * FROM (
+    SELECT * FROM SHIPMENT_SITE1
+    UNION ALL
+    SELECT * FROM SHIPMENT_SITE2
+) ALL_SHIPMENTS
+ORDER BY Weight DESC;

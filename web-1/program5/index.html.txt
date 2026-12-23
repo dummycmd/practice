@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Bio-Data</title>
+</head>
+<body>
+    <header>
+        <center>
+            <h1>BIO-DATA</h1>
+            <img src="profile.jpg" width="150" height="180" alt="Profile Photo">
+            <h2>Priya Kumar</h2>
+        </center>
+    </header>
+    <hr>
+    <h2>1. Personal Information</h2>
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Name</th>
+            <td>Priya Kumar</td>
+        </tr>
+        <tr>
+            <th>Date of Birth</th>
+            <td>15 June 2000</td>
+        </tr>
+        <tr>
+            <th>Gender</th>
+            <td>Female</td>
+        </tr>
+        <tr>
+            <th>Nationality</th>
+            <td>Indian</td>
+        </tr>
+        <tr>
+            <th>Languages</th>
+            <td>Tamil, English, Hindi</td>
+        </tr>
+        <tr>
+            <th>Hobbies</th>
+            <td>Reading, Music, Travelling</td>
+        </tr>
+    </table>
+    <hr>
+    <h2>2. Career Objective</h2>
+    <p>To obtain a challenging position in a reputed organization where I can use my technical knowledge and skills while learning new technologies.</p>
+    <hr>
+    <h2>3. Educational Qualification</h2>
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Qualification</th>
+            <th>Institution</th>
+            <th>Year</th>
+            <th>Percentage</th>
+        </tr>
+        <tr>
+            <td>SSLC</td>
+            <td>ABC School</td>
+            <td>2016</td>
+            <td>92%</td>
+        </tr>
+        <tr>
+            <td>HSC</td>
+            <td>ABC School</td>
+            <td>2018</td>
+            <td>88%</td>
+        </tr>
+        <tr>
+            <td>B.Sc. Computer Science</td>
+            <td>ABC College</td>
+            <td>2021</td>
+            <td>85%</td>
+        </tr>
+    </table>
+    <hr>
+    <h2>4. Technical Skills</h2>
+    <ul>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>Python</li>
+        <li>Java</li>
+        <li>Database Management</li>
+    </ul>
+    <hr>
+    <h2>5. Academic Projects</h2>
+    <ol>
+        <li>Student Management System</li>
+        <li>Online Book Store</li>
+    </ol>
+    <hr>
+    <h2>6. Strengths</h2>
+    <ul>
+        <li>Good Communication</li>
+        <li>Problem Solving</li>
+        <li>Teamwork</li>
+        <li>Time Management</li>
+        <li>Quick Learner</li>
+    </ul>
+    <hr>
+    <h2>7. Declaration</h2>
+    <p>I hereby declare that the information given above is true and correct to the best of my knowledge.</p>
+    <p><b>Place:</b> Chennai</p>
+    <p><b>Date:</b> 23 August 2026</p>
+    <p><b>Signature:</b> Priya Kumar</p>
+    <hr>
+    <footer>
+        <h2>Contact Information</h2>
+        <address>
+            Email: <a href="mailto:priya@example.com">priya@example.com</a><br>
+            Phone: +91 98765 43210<br>
+            Location: Chennai, Tamil Nadu
+        </address>
+    </footer>
+</body>
+</html>

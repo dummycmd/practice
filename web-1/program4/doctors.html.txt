@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Doctors</title>
+</head>
+<body>
+    <h2>Our Doctors</h2>
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Doctor</th>
+            <th>Department</th>
+        </tr>
+        <tr>
+            <td>Dr. Ravi</td>
+            <td>Cardiology</td>
+        </tr>
+        <tr>
+            <td>Dr. Priya</td>
+            <td>Neurology</td>
+        </tr>
+        <tr>
+            <td>Dr. Kumar</td>
+            <td>Orthopaedics</td>
+        </tr>
+    </table>
+</body>
+</html>

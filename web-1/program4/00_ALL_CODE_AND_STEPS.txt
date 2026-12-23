@@ -1,0 +1,240 @@
+================================================================
+Program 4: Hospital Website Using Frames and Framesets
+================================================================
+SOFTWARE    : Notepad + Any Browser
+EXTRA SETUP : None.
+HOW TO RUN  : Keep ALL 8 HTML files in the SAME folder -> Double-click hospital.html (NOT home.html!).
+
+================================================================
+STEP-BY-STEP IN NOTEPAD
+================================================================
+1. Create a folder named: program4
+2. Open Notepad and create ALL 8 files inside program4\ (Save as type: All Files (*.*)):
+   - hospital.html   (the master frameset file — OPEN THIS ONE!)
+   - header.html     (top banner, 20% height)
+   - menu.html       (left navigation links with target="display", 25% width)
+   - home.html       (default page loaded in right frame)
+   - about.html
+   - services.html
+   - doctors.html
+   - contact.html
+3. Double-click hospital.html to open it in a browser.
+4. Test & Verify:
+   - Page splits into 3 panels: top header (20%), left menu (25%), right display area (75%).
+   - Click Home, About, Services, Doctors, and Contact in the left menu.
+   - Each page MUST load inside the RIGHT-HAND frame (NOT replace the whole browser tab!).
+
+WATCH OUT / CLASSIC TRAPS:
+- NEVER put a <body> tag around <frameset> — <frameset> REPLACES <body> in hospital.html!
+  (Only put <body> inside <noframes>.)
+- Open hospital.html, NOT home.html!
+- The name="display" on the right <frame> MUST match target="display" in every <a> link in menu.html!
+
+================================================================
+KEY CONCEPTS & LIKELY VIVA QUESTIONS
+================================================================
+Q: What is the difference between <frameset> and <frame>?
+A: <frameset> divides the browser window into rows and/or columns (rows="20%,80%", cols="25%,75%").
+   <frame> loads an individual HTML page inside one section.
+
+Q: How does clicking a link in menu.html open the page inside the right-hand frame?
+A: By giving the right frame name="display" in hospital.html, and setting target="display"
+   on every link in menu.html.
+
+Q: Why is there NO <body> tag with <frameset>?
+A: In HTML4 frameset documents, <frameset> replaces <body>. If you add <body> outside <noframes>,
+   the browser ignores the frameset!
+
+Q: What is <noframes>?
+A: Fallback content shown only by browsers that do not support frames.
+
+Q: Are <frameset> and <frame> still recommended in HTML5?
+A: NO — they are deprecated in HTML5 (bad for SEO, bookmarking, and mobile). Modern sites use
+   CSS Flexbox/Grid, server templates, or <iframe>. They are still taught here for syllabus purposes.
+
+Q: How do you create a nested frameset?
+A: Place one <frameset> inside another — here rows="20%,80%" holds header.html on top and a
+   nested cols="25%,75%" frameset on the bottom.
+
+================================================================
+COPY-PASTE SOURCE CODE
+================================================================
+
+----------------------------------------------------------------
+FILE: hospital.html
+----------------------------------------------------------------
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ABC Hospital</title>
+</head>
+<frameset rows="20%,80%">
+    <frame src="header.html" name="header">
+    <frameset cols="25%,75%">
+        <frame src="menu.html" name="menu">
+        <frame src="home.html" name="display">
+    </frameset>
+    <noframes>
+        <body>
+            <p>Your browser does not support frames. Please open <a href="home.html">home.html</a> directly.</p>
+        </body>
+    </noframes>
+</frameset>
+</html>
+
+
+----------------------------------------------------------------
+FILE: header.html
+----------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Header</title>
+</head>
+<body>
+    <center>
+        <h1>ABC Hospital</h1>
+        <p>Quality Healthcare | Caring Service</p>
+    </center>
+</body>
+</html>
+
+
+----------------------------------------------------------------
+FILE: menu.html
+----------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Menu</title>
+</head>
+<body>
+    <h2>Menu</h2>
+    <a href="home.html" target="display">Home</a><br><br>
+    <a href="about.html" target="display">About</a><br><br>
+    <a href="services.html" target="display">Services</a><br><br>
+    <a href="doctors.html" target="display">Doctors</a><br><br>
+    <a href="contact.html" target="display">Contact</a>
+</body>
+</html>
+
+
+----------------------------------------------------------------
+FILE: home.html
+----------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+</head>
+<body>
+    <h2>Welcome to ABC Hospital</h2>
+    <p>ABC Hospital provides quality healthcare services with experienced doctors and modern facilities.</p>
+    <h3>Our Services</h3>
+    <ul>
+        <li>24 Hours Emergency</li>
+        <li>Outpatient Services</li>
+        <li>Laboratory</li>
+        <li>Pharmacy</li>
+    </ul>
+</body>
+</html>
+
+
+----------------------------------------------------------------
+FILE: about.html
+----------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>About Us</title>
+</head>
+<body>
+    <h2>About Us</h2>
+    <p>ABC Hospital is a modern healthcare institution providing affordable and quality medical treatment.</p>
+    <p>Our hospital focuses on patient care, safety and advanced medical facilities.</p>
+</body>
+</html>
+
+
+----------------------------------------------------------------
+FILE: services.html
+----------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Services</title>
+</head>
+<body>
+    <h2>Our Services</h2>
+    <ul>
+        <li>General Medicine</li>
+        <li>Cardiology</li>
+        <li>Neurology</li>
+        <li>Orthopaedics</li>
+        <li>Emergency Care</li>
+        <li>Laboratory Services</li>
+    </ul>
+</body>
+</html>
+
+
+----------------------------------------------------------------
+FILE: doctors.html
+----------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Doctors</title>
+</head>
+<body>
+    <h2>Our Doctors</h2>
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Doctor</th>
+            <th>Department</th>
+        </tr>
+        <tr>
+            <td>Dr. Ravi</td>
+            <td>Cardiology</td>
+        </tr>
+        <tr>
+            <td>Dr. Priya</td>
+            <td>Neurology</td>
+        </tr>
+        <tr>
+            <td>Dr. Kumar</td>
+            <td>Orthopaedics</td>
+        </tr>
+    </table>
+</body>
+</html>
+
+
+----------------------------------------------------------------
+FILE: contact.html
+----------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact Us</title>
+</head>
+<body>
+    <h2>Contact Us</h2>
+    <p>
+        <b>ABC Hospital</b><br>
+        Hospital Road, Chennai, Tamil Nadu<br>
+        Phone: +91 98765 43210<br>
+        Email: abchospital@example.com
+    </p>
+</body>
+</html>
+
+

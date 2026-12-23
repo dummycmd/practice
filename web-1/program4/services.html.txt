@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Services</title>
+</head>
+<body>
+    <h2>Our Services</h2>
+    <ul>
+        <li>General Medicine</li>
+        <li>Cardiology</li>
+        <li>Neurology</li>
+        <li>Orthopaedics</li>
+        <li>Emergency Care</li>
+        <li>Laboratory Services</li>
+    </ul>
+</body>
+</html>

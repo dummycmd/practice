@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Menu</title>
+</head>
+<body>
+    <h2>Menu</h2>
+    <a href="home.html" target="display">Home</a><br><br>
+    <a href="about.html" target="display">About</a><br><br>
+    <a href="services.html" target="display">Services</a><br><br>
+    <a href="doctors.html" target="display">Doctors</a><br><br>
+    <a href="contact.html" target="display">Contact</a>
+</body>
+</html>

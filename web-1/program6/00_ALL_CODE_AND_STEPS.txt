@@ -1,0 +1,191 @@
+================================================================
+Program 6: Inter-Collegiate Registration Form with JavaScript Validation
+================================================================
+SOFTWARE    : Notepad + Any Browser
+EXTRA SETUP : None.
+HOW TO RUN  : Save as index.html (All Files) -> Double-click to open in browser.
+
+================================================================
+STEP-BY-STEP IN NOTEPAD
+================================================================
+1. Create a folder named: program6
+2. Open Notepad -> paste index.html code below.
+3. File -> Save As: index.html (Save as type: All Files (*.*)) inside program6\
+4. Double-click index.html in Chrome/Edge.
+5. Test EVERY validation alert one by one:
+   - Empty Name          -> "Please enter your name"
+   - Digits in Name (a1) -> "Name should contain only letters"
+   - Empty College       -> "Please enter college name"
+   - Bad Email (abc@t)   -> "Enter a valid email"
+   - Bad Phone (12345)   -> "Phone number must contain 10 digits"
+   - No Year selected    -> "Please select your year"
+   - No Event selected   -> "Please select an event"
+   - Valid details (Priya, ABC College, priya@example.com, 9876543210, Year, Event)
+     -> "Registration Successful!"
+
+WATCH OUT / CLASSIC TRAPS:
+- Email input uses type="text" (NOT type="email") so the browser's built-in HTML5 tooltip
+  doesn't block our custom JavaScript regex alert() from running!
+- Never forget "return" inside onsubmit="return validateForm()"!
+  Without "return", the form submits even when validateForm() returns false!
+- Use .trim() so typing spaces only ("   ") is still caught as empty.
+
+================================================================
+KEY CONCEPTS & LIKELY VIVA QUESTIONS
+================================================================
+Q: How does onsubmit="return validateForm()" stop invalid form submission?
+A: If validateForm() returns false, submission is CANCELLED. If it returns true, the form submits.
+
+Q: What do the regular expressions (RegEx) in validateForm() check?
+A: /^[A-Za-z ]+$/              -> only uppercase/lowercase letters and spaces (1 or more).
+   /^[^ ]+@[^ ]+\.[a-z]{2,3}$/i -> no spaces, @ symbol, domain, dot, 2-3 letter extension (/i = case-insensitive).
+   /^[0-9]{10}$/               -> exactly 10 digits (0-9).
+
+Q: What does document.getElementById("name").value.trim() do?
+A: Finds the element with id="name", reads its typed text (.value), and removes leading/trailing spaces (.trim()).
+
+Q: Why do all Gender radio buttons share the same name="gender"?
+A: Sharing the same name groups them so the user can select ONLY ONE option at a time.
+
+Q: Client-side vs Server-side validation?
+A: Client-side (JavaScript) gives instant feedback in the browser without a round-trip.
+   Server-side (C#, PHP, Java) protects security because users can disable/bypass JavaScript.
+   Real apps ALWAYS validate on both!
+
+================================================================
+COPY-PASTE SOURCE CODE
+================================================================
+
+----------------------------------------------------------------
+FILE: index.html
+----------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Function Registration</title>
+    <script>
+        function validateForm() {
+            let name = document.getElementById("name").value.trim();
+            let college = document.getElementById("college").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let phone = document.getElementById("phone").value.trim();
+            let year = document.getElementById("year").value;
+            let event = document.getElementById("event").value;
+
+            /* Check name */
+            if (name === "") {
+                alert("Please enter your name");
+                return false;
+            }
+            if (!/^[A-Za-z ]+$/.test(name)) {
+                alert("Name should contain only letters");
+                return false;
+            }
+            /* Check college */
+            if (college === "") {
+                alert("Please enter college name");
+                return false;
+            }
+            /* Check email */
+            if (!/^[^ ]+@[^ ]+\.[a-z]{2,3}$/i.test(email)) {
+                alert("Enter a valid email");
+                return false;
+            }
+            /* Check phone */
+            if (!/^[0-9]{10}$/.test(phone)) {
+                alert("Phone number must contain 10 digits");
+                return false;
+            }
+            /* Check year */
+            if (year === "") {
+                alert("Please select your year");
+                return false;
+            }
+            /* Check event */
+            if (event === "") {
+                alert("Please select an event");
+                return false;
+            }
+
+            alert("Registration Successful!");
+            return true;
+        }
+    </script>
+</head>
+<body>
+    <center>
+        <h1>INTER-COLLEGIATE CULTURAL FEST</h1>
+        <h2>Registration Form</h2>
+        <form onsubmit="return validateForm()">
+            <table cellpadding="8">
+                <tr>
+                    <td>Student Name:</td>
+                    <td><input type="text" id="name"></td>
+                </tr>
+                <tr>
+                    <td>College Name:</td>
+                    <td><input type="text" id="college"></td>
+                </tr>
+                <tr>
+                    <td>Email:</td>
+                    <td><input type="text" id="email"></td>
+                </tr>
+                <tr>
+                    <td>Mobile Number:</td>
+                    <td><input type="text" id="phone" maxlength="10"></td>
+                </tr>
+                <tr>
+                    <td>Gender:</td>
+                    <td>
+                        <input type="radio" name="gender" value="Male"> Male
+                        <input type="radio" name="gender" value="Female"> Female
+                        <input type="radio" name="gender" value="Other"> Other
+                    </td>
+                </tr>
+                <tr>
+                    <td>Year of Study:</td>
+                    <td>
+                        <select id="year">
+                            <option value="">--Select--</option>
+                            <option>First Year</option>
+                            <option>Second Year</option>
+                            <option>Third Year</option>
+                            <option>Final Year</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Event:</td>
+                    <td>
+                        <select id="event">
+                            <option value="">--Select Event--</option>
+                            <option>Quiz</option>
+                            <option>Dance</option>
+                            <option>Music</option>
+                            <option>Debate</option>
+                            <option>Photography</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Accommodation:</td>
+                    <td><input type="checkbox" id="accommodation"> Required</td>
+                </tr>
+                <tr>
+                    <td>Comments:</td>
+                    <td><textarea rows="4" cols="30" id="comments"></textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="center">
+                        <input type="submit" value="Register">
+                        <input type="reset" value="Clear">
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </center>
+</body>
+</html>
+
+

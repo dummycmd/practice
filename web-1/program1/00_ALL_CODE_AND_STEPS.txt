@@ -1,0 +1,227 @@
+================================================================
+Program 1: College Website Using Advanced HTML Tags
+================================================================
+SOFTWARE    : Notepad (or VS Code) + Any Browser (Chrome / Edge / Firefox)
+EXTRA SETUP : Two images in the SAME folder as index.html:
+              - college_logo.png
+              - college.jpg
+HOW TO RUN  : Save as index.html (NOT index.html.txt!) -> Double-click to open in browser.
+
+================================================================
+STEP-BY-STEP IN NOTEPAD
+================================================================
+1. Create a folder named: program1
+2. Place college_logo.png and college.jpg inside program1\
+   (If missing in the lab, put any 2 small images with those exact names or update src="...".)
+3. Open Notepad -> paste the index.html code below.
+4. Click File -> Save As:
+   - Save in folder : program1\
+   - File name      : index.html
+   - Save as type   : All Files (*.*)   <-- IMPORTANT! Otherwise Notepad saves index.html.txt!
+5. Double-click index.html to open it in Chrome/Edge.
+6. Test & Verify:
+   - Header displays logo, college title, and tagline.
+   - Click each nav link (Home, About, Departments, Facilities, Admission, Contact)
+     -> browser smoothly jumps to that section via #id anchors.
+   - Check <figure> + <figcaption>, Departments table, Facilities list, Announcements <aside>.
+   - Fill Admission Enquiry form (Name, Email, Date of Birth, Course, Message) -> test Submit & Reset.
+
+WATCH OUT / CLASSIC TRAPS:
+- In Notepad, ALWAYS change "Save as type" to "All Files (*.*)" so it doesn't become index.html.txt!
+- Keep college_logo.png and college.jpg in the exact same folder as index.html.
+- Make sure there is a space before alt= in: width="500" height="250" alt="College Campus"
+  (Missing space between attributes was a bug in the printed record PDF!)
+
+================================================================
+KEY CONCEPTS & LIKELY VIVA QUESTIONS
+================================================================
+Q: What are HTML5 semantic tags? Give examples from this program.
+A: Tags that clearly describe the meaning/role of content to browsers and search engines:
+   <header>, <nav>, <section>, <figure>, <figcaption>, <aside>, and <footer>.
+
+Q: How do internal page links like <a href="#about"> work?
+A: The # symbol jumps to the element on the SAME page whose id attribute matches (id="about").
+
+Q: What is the purpose of <figure> and <figcaption>?
+A: <figure> wraps self-contained media (image/chart) and <figcaption> attaches a caption to it.
+
+Q: Difference between <input type="submit"> and <input type="reset">?
+A: submit sends form data to be processed; reset clears all form inputs back to their default values.
+
+Q: Why does <label for="name"> match <input id="name">?
+A: Links the label to the input for accessibility — clicking the label focuses the textbox.
+
+Q: What does <meta name="viewport" content="width=device-width, initial-scale=1.0"> do?
+A: Tells mobile browsers to match the page width to the device screen width instead of zooming out.
+
+Q: What is the difference between <th> and <td> in a table?
+A: <th> is a Table Header cell (bold & centered by default). <td> is a standard Table Data cell.
+
+================================================================
+COPY-PASTE SOURCE CODE
+================================================================
+
+----------------------------------------------------------------
+FILE: index.html
+----------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABC College of Engineering</title>
+</head>
+<body>
+    <header>
+        <center>
+            <img src="college_logo.png" width="100" height="100" alt="College Logo">
+            <h1>ABC College of Engineering</h1>
+            <p>Knowledge | Innovation | Excellence</p>
+        </center>
+    </header>
+    <hr>
+    <nav>
+        <center>
+            <a href="#home">Home</a> |
+            <a href="#about">About</a> |
+            <a href="#departments">Departments</a> |
+            <a href="#facilities">Facilities</a> |
+            <a href="#admission">Admission</a> |
+            <a href="#contact">Contact</a>
+        </center>
+    </nav>
+    <hr>
+    <section id="home">
+        <h2>Welcome to ABC College</h2>
+        <p>
+            ABC College of Engineering provides quality education
+            and develops skilled and innovative professionals.
+        </p>
+        <figure>
+            <img src="college.jpg" width="500" height="250" alt="College Campus">
+            <figcaption>Figure 1: ABC College Campus</figcaption>
+        </figure>
+    </section>
+    <hr>
+    <section id="about">
+        <h2>About Us</h2>
+        <p>
+            Our college offers undergraduate and postgraduate programs
+            in engineering, computer science, management and science.
+        </p>
+        <h3>Our Vision</h3>
+        <p>
+            To become a leading institution providing innovative
+            education and research.
+        </p>
+        <h3>Our Mission</h3>
+        <ul>
+            <li>Provide quality education</li>
+            <li>Encourage research and innovation</li>
+            <li>Develop professional skills</li>
+            <li>Promote social responsibility</li>
+        </ul>
+    </section>
+    <hr>
+    <section id="departments">
+        <h2>Academic Departments</h2>
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>S.No</th>
+                <th>Department</th>
+                <th>Program</th>
+                <th>Intake</th>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>Computer Science</td>
+                <td>B.E. CSE</td>
+                <td>120</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Information Technology</td>
+                <td>B.Tech IT</td>
+                <td>120</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>Electronics</td>
+                <td>B.E. ECE</td>
+                <td>90</td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>Mechanical</td>
+                <td>B.E. Mechanical</td>
+                <td>60</td>
+            </tr>
+        </table>
+    </section>
+    <hr>
+    <section id="facilities">
+        <h2>Campus Facilities</h2>
+        <ul>
+            <li>Central Library</li>
+            <li>Computer Laboratories</li>
+            <li>Research Centre</li>
+            <li>Smart Classrooms</li>
+            <li>Sports Complex</li>
+            <li>Hostel and Transportation</li>
+        </ul>
+    </section>
+    <hr>
+    <section id="admission">
+        <h2>Admission Enquiry</h2>
+        <form>
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name">
+            <br><br>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email">
+            <br><br>
+            <label for="dob">Date of Birth:</label>
+            <input type="date" id="dob" name="dob">
+            <br><br>
+            <label for="course">Course:</label>
+            <select id="course" name="course">
+                <option>B.E. CSE</option>
+                <option>B.Tech IT</option>
+                <option>B.E. ECE</option>
+                <option>B.E. Mechanical</option>
+            </select>
+            <br><br>
+            <label for="message">Message:</label>
+            <br>
+            <textarea id="message" rows="5" cols="40"></textarea>
+            <br><br>
+            <input type="submit" value="Submit">
+            <input type="reset" value="Reset">
+        </form>
+    </section>
+    <hr>
+    <aside>
+        <h2>Important Announcements</h2>
+        <ul>
+            <li>Admissions are open</li>
+            <li>Semester examination schedule published</li>
+            <li>Technical symposium registration started</li>
+        </ul>
+    </aside>
+    <hr>
+    <footer id="contact">
+        <center>
+            <h3>Contact Us</h3>
+            <p>
+                ABC College of Engineering<br>
+                College Road, Chennai, Tamil Nadu<br>
+                Email: abccollege@example.com<br>
+                Phone: +91 98765 43210
+            </p>
+            <p>&copy; 2026 ABC College of Engineering</p>
+        </center>
+    </footer>
+</body>
+</html>
+
+

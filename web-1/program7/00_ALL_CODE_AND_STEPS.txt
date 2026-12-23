@@ -1,0 +1,171 @@
+================================================================
+Program 7: Customer Details Using XML, XSL Transformation and DTD Validation
+================================================================
+SOFTWARE    : Notepad + Modern Browser + Local HTTP Server (start_server.ps1 or Python http.server)
+EXTRA SETUP : *** IMPORTANT: Chrome/Edge block local file:// XSL files due to CORS security! ***
+              Run a tiny local HTTP server to view the live XML -> HTML transformation.
+
+================================================================
+STEP-BY-STEP IN NOTEPAD
+================================================================
+1. Create a folder named: program7
+2. Open Notepad and save ALL 3 files inside program7\ (Save as type: All Files (*.*)):
+   - customers.dtd   (rules / schema defining allowed XML structure)
+   - customers.xsl   (stylesheet converting XML into an HTML table)
+   - customers.xml   (actual data linking BOTH customers.dtd and customers.xsl)
+3. Start a local HTTP server from the parent folder (web\ or web-1\):
+   - Option A (PowerShell script provided):
+       powershell -ExecutionPolicy Bypass -File D:\practicals-2\web\start_server.ps1
+   - Option B (Python, if installed on a lab PC):
+       python -m http.server 8000
+   - Open in browser:  http://localhost:8000/program7/customers.xml
+   (Or double-click output_transformed.html inside D:\practicals-2\web\program7\ for preview.)
+4. Verify:
+   - Browser displays an HTML table titled "Customer Details" with columns:
+     ID, Name, Email, Phone, City, Purchase
+   - 3 rows: C101 (Arun Kumar), C102 (Priya Devi), C103 (Karthik Raj).
+
+WATCH OUT / CLASSIC TRAPS:
+- Opening customers.xml directly with file:// in Chrome/Edge shows a BLANK page because of CORS!
+  ALWAYS serve it over http://localhost:8000/ (or use Firefox/VS Code Live Server).
+- Remember XML is strictly CASE-SENSITIVE (<Name> != <name>) and every tag must be properly closed!
+- In customers.xml line 2 links DTD:  <!DOCTYPE customers SYSTEM "customers.dtd">
+- In customers.xml line 3 links XSL:  <?xml-stylesheet type="text/xsl" href="customers.xsl"?>
+- In customers.xsl, @id reads the ATTRIBUTE id="C101", while name reads the CHILD element <name>.
+
+================================================================
+KEY CONCEPTS & LIKELY VIVA QUESTIONS
+================================================================
+Q: XML vs HTML?
+A: HTML focuses on HOW data looks (fixed tags like <h1>, <table>).
+   XML focuses on WHAT data IS (custom self-descriptive tags like <customer>, <purchase>).
+
+Q: What is a DTD (Document Type Definition)?
+A: Defines the strict grammar/rules for an XML document â€” which elements exist, their order,
+   whether they repeat, and which attributes are required.
+
+Q: What do +, #PCDATA, ID, and #REQUIRED mean in customers.dtd?
+A: customer+  -> one or more <customer> elements allowed.
+   #PCDATA    -> Parsed Character Data (plain text content).
+   ID         -> attribute value must be unique across the whole XML document.
+   #REQUIRED  -> attribute cannot be omitted.
+
+Q: Well-formed XML vs Valid XML?
+A: Well-formed = follows XML syntax rules (one root, closed tags, proper nesting, matching case).
+   Valid       = well-formed AND conforms to its DTD or XSD schema!
+
+Q: What is XSL / XSLT?
+A: Extensible Stylesheet Language Transformations â€” converts raw XML data into HTML (or other formats)
+   using templates (<xsl:template>), loops (<xsl:for-each>), and value extraction (<xsl:value-of>).
+
+Q: Why does @id have an @ symbol in XSLT?
+A: In XPath, @ selects an XML ATTRIBUTE (id="C101"), while no @ selects a child ELEMENT (<name>).
+
+Q: Why won't Chrome open local XML + XSL directly?
+A: Browser CORS (Cross-Origin Resource Sharing) security blocks file:// pages from loading local
+   external XSL files â€” serving over http://localhost fixes it immediately.
+
+================================================================
+COPY-PASTE SOURCE CODE
+================================================================
+
+----------------------------------------------------------------
+FILE: customers.xml
+----------------------------------------------------------------
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE customers SYSTEM "customers.dtd">
+<?xml-stylesheet type="text/xsl" href="customers.xsl"?>
+<customers>
+    <customer id="C101">
+        <name>Arun Kumar</name>
+        <email>arun@example.com</email>
+        <phone>9876543210</phone>
+        <city>Chennai</city>
+        <purchase>25000</purchase>
+    </customer>
+    <customer id="C102">
+        <name>Priya Devi</name>
+        <email>priya@example.com</email>
+        <phone>9876543211</phone>
+        <city>Coimbatore</city>
+        <purchase>18500</purchase>
+    </customer>
+    <customer id="C103">
+        <name>Karthik Raj</name>
+        <email>karthik@example.com</email>
+        <phone>9876543212</phone>
+        <city>Madurai</city>
+        <purchase>32000</purchase>
+    </customer>
+</customers>
+
+
+----------------------------------------------------------------
+FILE: customers.dtd
+----------------------------------------------------------------
+<!ELEMENT customers (customer+)>
+<!ELEMENT customer (name, email, phone, city, purchase)>
+<!ATTLIST customer id ID #REQUIRED>
+<!ELEMENT name (#PCDATA)>
+<!ELEMENT email (#PCDATA)>
+<!ELEMENT phone (#PCDATA)>
+<!ELEMENT city (#PCDATA)>
+<!ELEMENT purchase (#PCDATA)>
+
+
+----------------------------------------------------------------
+FILE: customers.xsl
+----------------------------------------------------------------
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    <xsl:template match="/">
+        <html>
+            <head>
+                <title>Customer Details</title>
+            </head>
+            <body>
+                <h1>Customer Details</h1>
+                <table border="1" cellpadding="10">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>City</th>
+                        <th>Purchase</th>
+                    </tr>
+                    <xsl:for-each select="customers/customer">
+                        <tr>
+                            <td><xsl:value-of select="@id"/></td>
+                            <td><xsl:value-of select="name"/></td>
+                            <td><xsl:value-of select="email"/></td>
+                            <td><xsl:value-of select="phone"/></td>
+                            <td><xsl:value-of select="city"/></td>
+                            <td><xsl:value-of select="purchase"/></td>
+                        </tr>
+                    </xsl:for-each>
+                </table>
+            </body>
+        </html>
+    </xsl:template>
+</xsl:stylesheet>
+
+
+
+
+----------------------------------------------------------------
+QUICK COMMANDS (NO ADMIN, NO INTERNET!) - PROGRAM 7
+----------------------------------------------------------------
+1) Convert XML + XSL -> output.html (WORKS IN CHROME 2026! No server, no Python!):
+   (Make sure stylesheet is named customers.xsl, PLURAL — not customer.xsl!)
+   $x = New-Object System.Xml.Xsl.XslCompiledTransform; $x.Load("$PWD\customers.xsl"); $s = New-Object System.Xml.XmlReaderSettings; $s.DtdProcessing = 'Ignore'; $r = [System.Xml.XmlReader]::Create("$PWD\customers.xml", $s); $w = [System.Xml.XmlWriter]::Create("$PWD\output.html", $x.OutputSettings); $x.Transform($r, $w); $r.Close(); $w.Close(); Start-Process "$PWD\output.html"
+
+2) Python Local Server (NO admin, NO internet):
+   python -m http.server 8000
+   Link (if inside program7\): http://localhost:8000/customers.xml
+   Link (if inside web-1\):    http://localhost:8000/program7/customers.xml
+
+3) IIS Express Server (PowerShell, NO admin):
+   & "C:\Program Files\IIS Express\iisexpress.exe" /path:"$PWD" /port:8000
+   Link: http://localhost:8000/customers.xml
